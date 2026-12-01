@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Portal de Avaliação Técnica · JR Telecom</title>
+<meta name="theme-color" content="#0b1a33">
+<link rel="icon" href="../icons/favicon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Semi+Condensed:wght@600;700;800&display=swap">
+<style>
+:root{--bg:#0b1a33;--bg2:#081327;--card:#12264a;--card2:#183059;--line:#24406e;--fg:#eef3fb;--mut:#a9b8d3;
+  --or:#f28c1e;--bl:#2f4fd0;--te:#1a93a6;--ok:#3ccf8e;--err:#ff6b5e;--warn:#ffc53d;
+  --disp:"Barlow Semi Condensed","Arial Narrow",sans-serif;--body:"Barlow",system-ui,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font:16px/1.5 var(--body)}
+body{min-height:100dvh;overflow-x:hidden}
+button{font:inherit;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--fg);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;width:100%}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--or);outline-offset:1px;border-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
+[hidden]{display:none!important}
+.tela{min-height:100dvh;display:grid;place-items:center;padding:24px 16px 40px;position:relative;z-index:1}
+.caixa{width:100%;max-width:720px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+h1,h2,h3{font-family:var(--disp);margin:0;letter-spacing:.01em}
+.mut{color:var(--mut)}
+.bt{border:0;border-radius:12px;padding:14px 20px;font-weight:700;font-size:17px;display:inline-flex;align-items:center;justify-content:center;gap:10px;transition:transform .12s,filter .12s}
+.bt:active{transform:scale(.97)}
+.bt:disabled{opacity:.45;cursor:not-allowed}
+.pri{background:var(--or);color:#10203f}
+.pri:hover:not(:disabled){filter:brightness(1.08)}
+.sec{background:var(--card2);color:var(--fg);border:1px solid var(--line)}
+.perigo{background:#5a1f26;color:#ffd9d5;border:1px solid #8a333c}
+.peq{padding:8px 12px;font-size:14px;border-radius:9px}
+.erro{color:var(--err);min-height:22px;margin:8px 0 0;font-weight:600}
+.ok{color:var(--ok)}
+
+/* ===== fundo animado ===== */
+#fundo{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;
+  background:radial-gradient(1200px 700px at 50% -10%,#173a7a55,transparent 60%),radial-gradient(900px 600px at 110% 110%,#f28c1e22,transparent 60%),var(--bg)}
+#fundo::before{content:"";position:absolute;inset:-50%;background-image:linear-gradient(#ffffff08 1px,transparent 1px),linear-gradient(90deg,#ffffff08 1px,transparent 1px);background-size:48px 48px;transform:perspective(600px) rotateX(60deg) translateY(0);animation:grade 14s linear infinite;transform-origin:center 30%}
+@keyframes grade{to{background-position:0 480px}}
+.feixe{position:absolute;width:2px;height:40vh;background:linear-gradient(transparent,var(--or),transparent);opacity:.35;animation:feixe 6s linear infinite}
+@keyframes feixe{from{transform:translateY(-60vh)}to{transform:translateY(160vh)}}
+
+/* ===== logo animada ===== */
+.logo-wrap{display:grid;place-items:center;margin:0 auto 8px;position:relative}
+.logo{width:min(56vw,230px);height:auto;overflow:visible;filter:drop-shadow(0 0 22px #f28c1e55)}
+.logo .anel,.logo .brilho,.logo .nucleo{transform-box:view-box;transform-origin:50% 50%}
+.logo .a1{animation:gira 7s linear infinite}
+.logo .a2{animation:gira-inv 9s linear infinite}
+.logo .a3{animation:gira 11s linear infinite}
+.logo .anel circle{animation:desenha 1.6s ease-out both}
+.logo .a2 circle{animation-delay:.2s}.logo .a3 circle{animation-delay:.4s}
+.logo .nucleo{animation:pulso 2.2s ease-in-out infinite}
+.logo .jr,.logo-r .jr{font:800 120px var(--disp);fill:#172a78;letter-spacing:-2px}
+.logo .brilho{animation:gira 3.2s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+@keyframes gira-inv{to{transform:rotate(-360deg)}}
+@keyframes desenha{from{stroke-dashoffset:1170}}
+@keyframes pulso{50%{transform:scale(.94)}}
+.particula{position:absolute;width:8px;height:8px;border-radius:50%;left:50%;top:50%;animation:orbita linear infinite}
+@keyframes orbita{from{transform:rotate(0) translateX(var(--r)) rotate(0)}to{transform:rotate(360deg) translateX(var(--r)) rotate(-360deg)}}
+.marca{text-align:center;margin-bottom:18px}
+.marca h1{font-size:clamp(34px,8vw,54px);font-weight:800;line-height:1;background:linear-gradient(90deg,#fff 0%,#fff 35%,var(--or) 50%,#fff 65%,#fff 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:brilho 3.5s linear infinite}
+@keyframes brilho{from{background-position:120% 0}to{background-position:-120% 0}}
+.marca p{margin:6px 0 0;color:var(--mut);letter-spacing:.22em;text-transform:uppercase;font-size:13px}
+
+/* ===== login ===== */
+.login{max-width:420px;margin:0 auto}
+.campo{display:grid;gap:6px;margin-bottom:14px}
+.campo label{font-weight:600;font-size:14px;color:var(--mut)}
+.link{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:13px;padding:6px}
+
+/* ===== início ===== */
+.regras{display:grid;gap:10px;margin:16px 0;padding:0;list-style:none}
+.regras li{display:flex;gap:12px;align-items:flex-start;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.regras b.ic{font-size:22px;line-height:1}
+.alerta{background:#3d1d12;border:1px solid #7b3b1e;color:#ffd7bf;border-radius:12px;padding:12px 14px;font-size:15px}
+
+/* ===== questão ===== */
+.topo-q{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.progresso{flex:1}
+.progresso .barra{height:8px;background:var(--bg2);border-radius:99px;overflow:hidden;border:1px solid var(--line)}
+.progresso .barra i{display:block;height:100%;background:linear-gradient(90deg,var(--te),var(--bl),var(--or));transition:width .4s}
+.progresso small{color:var(--mut);font-size:13px}
+.relogio{position:relative;width:86px;height:86px;flex:none}
+.relogio svg{width:100%;height:100%;transform:rotate(-90deg)}
+.relogio circle{fill:none;stroke-width:9}
+.relogio .tr{stroke:var(--bg2)}
+.relogio .pg{stroke:var(--ok);stroke-linecap:round;transition:stroke .3s}
+.relogio span{position:absolute;inset:0;display:grid;place-items:center;font:800 24px var(--disp)}
+.relogio.alerta-t .pg{stroke:var(--warn)}
+.relogio.critico .pg{stroke:var(--err)}
+.relogio.critico{animation:tremer .5s infinite}
+@keyframes tremer{25%{transform:translate(-2px,1px) rotate(-2deg)}75%{transform:translate(2px,-1px) rotate(2deg)}}
+.tela-q.critico .card{box-shadow:0 0 0 2px var(--err),0 0 40px #ff6b5e55;animation:piscar 1s infinite}
+@keyframes piscar{50%{box-shadow:0 0 0 2px #ff6b5e55,0 0 10px #ff6b5e22}}
+.selo{display:inline-flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.selo span{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:4px 10px;border-radius:99px;background:var(--bg2);border:1px solid var(--line);color:var(--mut)}
+.selo span.b{color:var(--or);border-color:#7b4a16}
+.enun{font-size:18px;line-height:1.6;margin:4px 0 18px}
+.alts{display:grid;gap:10px}
+.alt{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;background:var(--bg2);border:2px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--fg);font-size:16px;line-height:1.45;transition:border-color .15s,background .15s}
+.alt:hover{border-color:#3d5f99}
+.alt .l{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:800 18px var(--disp);background:var(--card2);border:1px solid var(--line)}
+.alt.sel{border-color:var(--or);background:#2a2412}
+.alt.sel .l{background:var(--or);color:#10203f;border-color:var(--or)}
+.ce{grid-template-columns:1fr 1fr}
+.ce .alt{justify-content:center;align-items:center;font:800 22px var(--disp);padding:18px}
+.acoes{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:18px}
+.esgotado{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#2a0a0ecc;backdrop-filter:blur(4px);text-align:center;padding:20px}
+.esgotado div{animation:zoom .4s ease-out}
+.esgotado b{display:block;font:800 clamp(40px,10vw,80px)/1 var(--disp);color:var(--err)}
+.esgotado p{font-size:20px;margin:10px 0 0}
+@keyframes zoom{from{transform:scale(.4);opacity:0}}
+
+/* ===== redação ===== */
+textarea.red{min-height:46vh;resize:vertical;line-height:1.6}
+
+/* ===== resultado ===== */
+.res{text-align:center;position:relative;z-index:3}
+.res .icone{font-size:min(55vw,300px);line-height:1;display:block;margin:0 auto}
+.res.max .icone{animation:explode 1s cubic-bezier(.2,1.6,.4,1) both,flutua 2.4s 1s ease-in-out infinite;filter:drop-shadow(0 0 40px #ffd34d)}
+.res.med .icone{animation:explode .9s cubic-bezier(.2,1.5,.4,1) both,balanca 1.8s .9s ease-in-out infinite;filter:drop-shadow(0 0 30px #3ccf8e88)}
+.res.rep .icone{animation:cai .8s cubic-bezier(.3,1.4,.5,1) both,nega 1.2s .8s ease-in-out infinite;filter:drop-shadow(0 0 40px #ff3b2f)}
+@keyframes explode{0%{transform:scale(0) rotate(-30deg);opacity:0}60%{transform:scale(1.25) rotate(8deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@keyframes flutua{50%{transform:translateY(-14px) scale(1.04)}}
+@keyframes balanca{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes cai{from{transform:translateY(-120vh) rotate(40deg)}}
+@keyframes nega{0%,100%{transform:translateX(0)}20%{transform:translateX(-22px) rotate(-6deg)}40%{transform:translateX(22px) rotate(6deg)}60%{transform:translateX(-12px)}80%{transform:translateX(12px)}}
+.res h2{font-size:clamp(30px,7vw,52px);font-weight:800;line-height:1.05;margin-top:8px}
+.res.max h2{color:#ffd34d}.res.med h2{color:var(--ok)}.res.rep h2{color:var(--err)}
+.res .frase{font-size:20px;margin:8px 0 18px}
+.nota-grande{font:800 clamp(56px,14vw,96px)/1 var(--disp)}
+.nota-grande small{font-size:.4em;color:var(--mut)}
+.placar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+.placar div{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 4px}
+.placar b{display:block;font:800 28px var(--disp)}
+.placar span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+#confete{position:fixed;inset:0;z-index:2;pointer-events:none}
+.vinheta{position:fixed;inset:0;z-index:1;pointer-events:none;background:radial-gradient(transparent 40%,#5a0000aa);animation:pisca-v 1.2s ease-in-out infinite}
+@keyframes pisca-v{50%{opacity:.4}}
+
+/* ===== admin ===== */
+.adm{max-width:1180px;margin:0 auto;padding:20px 16px 60px;position:relative;z-index:1}
+.adm-top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.adm-top img,.adm-top svg{width:52px;height:52px}
+.adm-top h1{font-size:28px}
+.abas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.abas button{background:var(--card);border:1px solid var(--line);color:var(--mut);padding:10px 16px;border-radius:10px;font-weight:700}
+.abas button.on{background:var(--or);color:#10203f;border-color:var(--or)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font:800 30px var(--disp)}
+.kpi span{color:var(--mut);font-size:13px}
+.tab{width:100%;border-collapse:collapse;font-size:14px}
+.tab th{text-align:left;color:var(--mut);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding:8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tab td{padding:9px 8px;border-bottom:1px solid #1c3459;vertical-align:middle}
+.tab tr:hover td{background:#152b52}
+.rolar{overflow-x:auto}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.t-max{background:#4a3c0a;color:#ffd34d}.t-med{background:#0f3a2a;color:var(--ok)}.t-rep{background:#4a1418;color:#ff9d94}
+.t-and{background:#13325e;color:#9cc2ff}.t-nao{background:#2a3347;color:var(--mut)}.t-ina{background:#3a2a2a;color:#c99}
+.form-linha{display:grid;grid-template-columns:2fr 1.2fr 1fr auto;gap:8px;align-items:end}
+@media (max-width:720px){.form-linha{grid-template-columns:1fr}}
+.grade-t{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.grade-t label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
+.modal{position:fixed;inset:0;z-index:60;background:#020814cc;display:grid;place-items:center;padding:16px}
+.modal .card{max-width:440px;width:100%}
+
+/* ===== relatório (PDF) ===== */
+#rel{position:fixed;inset:0;z-index:80;background:#e9edf3;overflow:auto;color:#14213d}
+#rel .barra-rel{position:sticky;top:0;z-index:2;display:flex;gap:8px;justify-content:flex-end;padding:10px 16px;background:#0b1a33;flex-wrap:wrap}
+.folha{width:210mm;min-height:297mm;margin:14px auto;background:#fff;padding:12mm 13mm;box-shadow:0 4px 20px #0003;font:10.5pt/1.4 var(--body);color:#14213d}
+.folha h2{font:800 17pt var(--disp);color:#0b1a33}
+.folha h3{font:700 11.5pt var(--disp);color:#0b1a33;margin:10px 0 6px;padding-bottom:3px;border-bottom:2px solid #f28c1e}
+.r-cab{display:flex;align-items:center;gap:12px;border-bottom:3px solid #0b1a33;padding-bottom:8px;margin-bottom:8px}
+.r-cab svg{width:52px;height:52px}
+.r-cab .d{margin-left:auto;text-align:right;font-size:9pt;color:#4a5875}
+.r-id{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:9.5pt}
+.r-id div{background:#f3f6fb;border-radius:6px;padding:5px 8px}
+.r-id small{display:block;color:#5d6b86;font-size:8pt;text-transform:uppercase;letter-spacing:.04em}
+.r-notas{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.r-notas div{border:1.5px solid #d7deea;border-radius:8px;padding:6px 8px;text-align:center}
+.r-notas b{display:block;font:800 18pt var(--disp)}
+.r-notas small{font-size:8pt;color:#5d6b86;text-transform:uppercase}
+.r-graf{display:grid;grid-template-columns:1fr 1.25fr;gap:10px;align-items:start}
+.r-graf svg text{font-family:var(--body)}
+.r-tab{width:100%;border-collapse:collapse;font-size:8.3pt}
+.r-tab th{background:#0b1a33;color:#fff;padding:3px 4px;font-weight:600;text-align:left}
+.r-tab td{padding:2.5px 4px;border-bottom:1px solid #e3e8f0}
+.r-tab tr:nth-child(even) td{background:#f7f9fc}
+.c-ok{color:#13814f;font-weight:700}.c-er{color:#c62828;font-weight:700}.c-br{color:#6b7280;font-weight:700}.c-an{color:#b45309;font-weight:700}
+.r-aten{margin:0;padding-left:16px;font-size:9pt}
+.r-aten li{margin-bottom:3px}
+.r-red{white-space:pre-wrap;font-size:9pt;background:#f7f9fc;border:1px solid #e3e8f0;border-radius:6px;padding:8px;min-height:30mm}
+.r-ass{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:22px;font-size:9pt;text-align:center}
+.r-ass div{border-top:1px solid #14213d;padding-top:4px}
+.corr{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;font-size:9.5pt;background:#fff7ec;border:1px dashed #f28c1e;border-radius:8px;padding:8px 10px;margin-top:8px}
+.corr input{width:70px;color:#14213d;background:#fff;border:1px solid #c9d2e0;padding:4px 6px}
+@media print{
+  @page{size:A4;margin:0}
+  body *{visibility:hidden}
+  #rel,#rel *{visibility:visible}
+  #rel{position:absolute;inset:0;background:#fff;overflow:visible}
+  #rel .barra-rel,.nao-imprime{display:none!important}
+  .folha{margin:0;box-shadow:none;page-break-after:always;min-height:0;height:auto;overflow:visible}
+  .folha:last-child{page-break-after:auto}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div id="fundo"></div>
+<canvas id="confete" hidden></canvas>
+<div id="app"></div>
+
+<template id="tpl-logo">
+<svg class="logo" viewBox="0 0 512 512" role="img" aria-label="JR Telecom">
+  <defs>
+    <radialGradient id="gn" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d9e3f3"/></radialGradient>
+    <linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#ffffff00"/><stop offset=".5" stop-color="#ffffffcc"/><stop offset="1" stop-color="#ffffff00"/></linearGradient>
+  </defs>
+  <circle cx="256" cy="256" r="236" fill="#0b1a33"/>
+  <g class="anel a1"><circle cx="256" cy="256" r="185" fill="none" stroke="#f28c1e" stroke-width="46" stroke-dasharray="470 1200" transform="rotate(-130 256 256)"/></g>
+  <g class="anel a2"><circle cx="256" cy="256" r="185" fill="none" stroke="#2f4fd0" stroke-width="46" stroke-dasharray="300 1200" transform="rotate(25 256 256)"/></g>
+  <g class="anel a3"><circle cx="256" cy="256" r="185" fill="none" stroke="#1a93a6" stroke-width="46" stroke-dasharray="330 1200" transform="rotate(125 256 256)"/></g>
+  <g class="brilho"><circle cx="256" cy="256" r="185" fill="none" stroke="url(#gb)" stroke-width="8" stroke-dasharray="120 1100" opacity=".8"/></g>
+  <g class="nucleo"><circle cx="256" cy="256" r="132" fill="url(#gn)"/><text class="jr" x="256" y="298" text-anchor="middle">JR</text></g>
+</svg>
+</template>
+
+<script>
+"use strict";
+/* ================= configuração ================= */
+const SB_URL = "https://vqzrlgjsluehsxdrckqd.supabase.co";
+const SB_KEY = "sb_publishable_pKaaklAblOXq_q3rX0ICQA_s_FQnDwl";
+
+const ERROS = {
+  LOGIN_INVALIDO: "CPF ou senha incorretos.",
+  ALUNO_INATIVO: "Seu acesso está desativado. Procure o avaliador.",
+  SESSAO_EXPIRADA: "Sua sessão expirou. Entre novamente.",
+  PROVA_FECHADA: "A prova ainda não foi liberada pelo avaliador.",
+  CPF_INVALIDO: "CPF deve ter 11 números.",
+  CPF_DUPLICADO: "Já existe um técnico com esse CPF.",
+  NOME_VAZIO: "Informe o nome.",
+  SENHA_CURTA: "A senha precisa ter pelo menos 8 caracteres.",
+  SEM_PROVA: "Nenhuma prova em andamento."
+};
+async function rpc(fn, args) {
+  let r;
+  try {
+    r = await fetch(SB_URL + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: SB_KEY, "Content-Type": "application/json" }, body: JSON.stringify(args || {}) });
+  } catch (e) { throw new Error("Sem conexão com o servidor. Verifique a internet e tente de novo."); }
+  const t = await r.text();
+  if (!r.ok) {
+    let m = t; try { m = JSON.parse(t).message || t; } catch (_) {}
+    const k = Object.keys(ERROS).find(k => String(m).includes(k));
+    const err = new Error(k ? ERROS[k] : "Erro no servidor: " + m); err.codigo = k; throw err;
+  }
+  return t ? JSON.parse(t) : null;
+}
+const guarda = {
+  get(k) { try { return sessionStorage.getItem(k); } catch (_) { return guarda["_" + k] || null; } },
+  set(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (_) { guarda["_" + k] = v; } }
+};
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const app = $("#app");
+const logo = () => $("#tpl-logo").innerHTML;
+const mmss = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const fmtCPF = c => String(c || "").replace(/\D/g, "").replace(/(\d{3})(\d{3})(\d{3})(\d{0,2}).*/, "$1.$2.$3-$4");
+const fmtData = d => d ? new Date(d).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "medium" }) : "—";
+const num = n => String(n ?? "—").replace(".", ",");
+function mascaraCPF(inp) { inp.addEventListener("input", () => { const d = inp.value.replace(/\D/g, "").slice(0, 11); let v = d; if (d.length > 9) v = d.replace(/(\d{3})(\d{3})(\d{3})(\d+)/, "$1.$2.$3-$4"); else if (d.length > 6) v = d.replace(/(\d{3})(\d{3})(\d+)/, "$1.$2.$3"); else if (d.length > 3) v = d.replace(/(\d{3})(\d+)/, "$1.$2"); inp.value = v; }); }
+
+/* ================= fundo ================= */
+(function fundo() {
+  const f = $("#fundo");
+  for (let i = 0; i < 7; i++) { const d = document.createElement("i"); d.className = "feixe"; d.style.left = (8 + i * 13) + "%"; d.style.animationDelay = (i * 0.9) + "s"; d.style.animationDuration = (5 + (i % 3) * 2) + "s"; f.appendChild(d); }
+})();
+function particulas() {
+  const cores = ["#f28c1e", "#2f4fd0", "#1a93a6", "#ffffff"];
+  let h = "";
+  for (let i = 0; i < 10; i++) h += `<i class="particula" style="--r:${120 + (i % 3) * 22}px;background:${cores[i % 4]};animation-duration:${5 + i * 0.7}s;animation-delay:-${i * 0.8}s;box-shadow:0 0 12px ${cores[i % 4]}"></i>`;
+  return h;
+}
+const cabecalhoMarca = (sub) => `<div class="logo-wrap">${logo()}${particulas()}</div>
+  <div class="marca"><h1>JR TELECOM</h1><p>${esc(sub)}</p></div>`;
+
+/* ================= som ================= */
+let AC = null;
+function audio() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === "suspended") AC.resume(); } catch (_) {} return AC; }
+function nota(freq, ini, dur, tipo = "triangle", vol = .18, fim) {
+  const a = audio(); if (!a) return; const o = a.createOscillator(), g = a.createGain();
+  o.type = tipo; o.frequency.setValueAtTime(freq, a.currentTime + ini);
+  if (fim) o.frequency.linearRampToValueAtTime(fim, a.currentTime + ini + dur);
+  g.gain.setValueAtTime(0, a.currentTime + ini); g.gain.linearRampToValueAtTime(vol, a.currentTime + ini + .02);
+  g.gain.exponentialRampToValueAtTime(.0008, a.currentTime + ini + dur);
+  o.connect(g).connect(a.destination); o.start(a.currentTime + ini); o.stop(a.currentTime + ini + dur + .05);
+}
+function aplausos(ini, dur) {
+  const a = audio(); if (!a) return; const n = a.sampleRate * dur, b = a.createBuffer(1, n, a.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < n; i++) { const palma = Math.random() < .0016 ? 1 : 0; d[i] = (Math.random() * 2 - 1) * (.12 + palma * .9) * Math.min(1, (n - i) / (a.sampleRate * .6)); }
+  const s = a.createBufferSource(), f = a.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 1800; f.Q.value = .6;
+  const g = a.createGain(); g.gain.value = .5; s.buffer = b; s.connect(f).connect(g).connect(a.destination); s.start(a.currentTime + ini);
+}
+function falar(txt, atraso) {
+  setTimeout(() => { try { const u = new SpeechSynthesisUtterance(txt); u.lang = "pt-BR"; u.rate = 1; u.pitch = 1.05; const v = speechSynthesis.getVoices().find(v => /pt.BR|pt_BR/i.test(v.lang)); if (v) u.voice = v; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch (_) {} }, atraso);
+}
+function somBip(agudo) { nota(agudo ? 1320 : 880, 0, .12, "square", .08); }
+function somResultado(tipo) {
+  if (tipo === "maxima") {
+    [523, 659, 784, 1047].forEach((f, i) => nota(f, i * .14, .3, "square", .12));
+    [[1047, .62], [1319, .62], [1568, .62]].forEach(([f, t]) => nota(f, t, 1.1, "triangle", .14));
+    for (let i = 0; i < 6; i++) nota(200 + Math.random() * 300, 1.6 + i * .25, .5, "sawtooth", .05, 1600 + Math.random() * 800);
+    aplausos(.5, 4);
+    falar("Parabéns! Você gabaritou a prova com nota máxima!", 1700);
+  } else if (tipo === "media") {
+    [523, 659, 784].forEach((f, i) => nota(f, i * .16, .35, "triangle", .14));
+    nota(1047, .5, .9, "sine", .12);
+    aplausos(.4, 2);
+    falar("Parabéns, passou na média, mas você melhora com o tempo.", 1200);
+  } else {
+    [[392, 0], [370, .45], [349, .9]].forEach(([f, t]) => nota(f, t, .45, "sawtooth", .13, f - 6));
+    nota(330, 1.35, 1.3, "sawtooth", .14, 250);
+    nota(70, 0, .6, "sine", .3, 40);
+    falar("Você foi reprovado.", 2300);
+  }
+}
+
+/* ================= confete / fogos ================= */
+let confeteLoop = null;
+function confete(tipo) {
+  const cv = $("#confete"); cv.hidden = false; const cx = cv.getContext("2d");
+  const ajusta = () => { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; cx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); };
+  ajusta(); addEventListener("resize", ajusta);
+  const cores = tipo === "maxima" ? ["#ffd34d", "#f28c1e", "#ffffff", "#2f4fd0", "#1a93a6", "#ff5fa2", "#3ccf8e"] : ["#3ccf8e", "#f28c1e", "#ffffff", "#1a93a6"];
+  const P = [];
+  const estoura = (x, y, n, forca) => { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = forca * (.4 + Math.random()); P.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - forca * .3, c: cores[i % cores.length], s: 4 + Math.random() * 6, r: Math.random() * 6, vr: (Math.random() - .5) * .4, vida: 1, f: Math.random() < .5 }); } };
+  estoura(innerWidth / 2, innerHeight * .38, tipo === "maxima" ? 260 : 120, tipo === "maxima" ? 16 : 11);
+  let t = 0;
+  cancelAnimationFrame(confeteLoop);
+  const passo = () => {
+    t++;
+    if (tipo === "maxima" && t % 38 === 0 && t < 900) estoura(innerWidth * (.15 + Math.random() * .7), innerHeight * (.12 + Math.random() * .35), 90, 9 + Math.random() * 5);
+    if (tipo === "maxima" && t % 3 === 0 && t < 1200) P.push({ x: Math.random() * innerWidth, y: -10, vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 2, c: cores[t % cores.length], s: 5 + Math.random() * 5, r: 0, vr: .2, vida: 1, f: true });
+    cx.clearRect(0, 0, innerWidth, innerHeight);
+    for (let i = P.length - 1; i >= 0; i--) {
+      const p = P[i]; p.vy += .22; p.vx *= .985; p.vy *= .985; p.x += p.vx; p.y += p.vy; p.r += p.vr; p.vida -= .004;
+      if (p.y > innerHeight + 20 || p.vida <= 0) { P.splice(i, 1); continue; }
+      cx.save(); cx.globalAlpha = Math.min(1, p.vida * 1.5); cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillStyle = p.c;
+      if (p.f) cx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); else { cx.beginPath(); cx.arc(0, 0, p.s / 2.4, 0, 7); cx.fill(); }
+      cx.restore();
+    }
+    if (P.length || t < 60) confeteLoop = requestAnimationFrame(passo); else cv.hidden = true;
+  };
+  passo();
+}
+
+/* =================================================================
+   ÁREA DO TÉCNICO
+   ================================================================= */
+let estado = null, timer = null, busy = false, autosave = null;
+function pararTimers() { clearInterval(timer); clearInterval(autosave); timer = autosave = null; }
+
+function telaLogin(msg) {
+  pararTimers();
+  app.innerHTML = `<section class="tela"><div class="caixa">
+    ${cabecalhoMarca("Portal de Avaliação Técnica")}
+    <form class="card login" id="fLogin" autocomplete="off">
+      <h2 style="font-size:24px;margin-bottom:4px">Entrar na prova</h2>
+      <p class="mut" style="margin:0 0 16px;font-size:14px">Use o seu CPF como usuário e como senha.</p>
+      <div class="campo"><label for="cpf">Usuário (CPF)</label><input id="cpf" inputmode="numeric" placeholder="000.000.000-00" required></div>
+      <div class="campo"><label for="senha">Senha (CPF)</label><input id="senha" type="password" inputmode="numeric" placeholder="Somente números" required></div>
+      <button class="bt pri" style="width:100%" id="bEntrar">Entrar ▶</button>
+      <p class="erro" id="eLogin" role="alert">${esc(msg || "")}</p>
+      <div style="text-align:center"><button type="button" class="link" id="bAdm">Área do avaliador</button></div>
+    </form></div></section>`;
+  mascaraCPF($("#cpf"));
+  $("#bAdm").onclick = () => { location.hash = "#avaliador"; };
+  $("#fLogin").onsubmit = async e => {
+    e.preventDefault(); audio();
+    const b = $("#bEntrar"); b.disabled = true; $("#eLogin").textContent = "";
+    try {
+      const r = await rpc("aluno_login", { p_cpf: $("#cpf").value, p_senha: $("#senha").value, p_ua: navigator.userAgent });
+      guarda.set("tk_aluno", r.token); await carregar();
+    } catch (err) { $("#eLogin").textContent = err.message; b.disabled = false; }
+  };
+}
+
+async function carregar() {
+  const tk = guarda.get("tk_aluno"); if (!tk) return telaLogin();
+  try { estado = await rpc("aluno_estado", { p_token: tk }); render(); }
+  catch (err) { if (err.codigo === "SESSAO_EXPIRADA") { guarda.set("tk_aluno", null); telaLogin(err.message); } else telaErro(err.message); }
+}
+function telaErro(m) {
+  app.innerHTML = `<section class="tela"><div class="card caixa" style="max-width:440px;text-align:center"><h2>Ops!</h2><p>${esc(m)}</p><button class="bt pri" id="bTenta">Tentar de novo</button></div></section>`;
+  $("#bTenta").onclick = carregar;
+}
+function render() {
+  pararTimers();
+  if (estado.fase === "inicio") telaInicio();
+  else if (estado.fase === "questao") telaQuestao();
+  else if (estado.fase === "redacao") telaRedacao();
+  else telaResultado(false);
+}
+function sair() { guarda.set("tk_aluno", null); telaLogin(); }
+
+function telaInicio() {
+  const e = estado;
+  app.innerHTML = `<section class="tela"><div class="caixa">
+    ${cabecalhoMarca("Portal de Avaliação Técnica")}
+    <div class="card">
+      <h2 style="font-size:26px">Olá, ${esc(e.nome.split(" ")[0])}!</h2>
+      <p class="mut" style="margin:4px 0 0">${esc(e.titulo)}</p>
+      <ul class="regras">
+        <li><b class="ic">📋</b><span><b>${e.total} questões</b> objetivas (Suporte e Padrão de Instalações), uma por vez, + <b>redação técnica</b> no final.</span></li>
+        <li><b class="ic">⏱️</b><span>Cada questão tem o <b>seu próprio tempo</b> (de 45 s a 1 min 30 s). Tempo total das questões: <b>${Math.round(e.tempo_total_seg / 60)} min</b>. Redação: <b>${Math.round(e.tempo_redacao_seg / 60)} min</b>.</span></li>
+        <li><b class="ic">⛔</b><span>Se o tempo da questão acabar, ela é <b>ANULADA</b> e a prova passa para a próxima. <b>Não dá para voltar</b> em questões anteriores.</span></li>
+        <li><b class="ic">➕</b><span>Acerto <b>+${num(e.pontos_acerto)}</b> · erro <b>${num(e.pontos_erro)}</b> · em branco <b>0</b>. Chutar pode custar pontos.</span></li>
+        <li><b class="ic">👁️</b><span>Sair da tela durante a prova fica registrado para o avaliador.</span></li>
+      </ul>
+      ${e.prova_aberta ? "" : `<p class="alerta">A prova ainda não foi liberada pelo avaliador. Aguarde e toque em “Atualizar”.</p>`}
+      <p class="alerta">⚠️ Ao tocar em <b>Iniciar prova</b>, o relógio da 1ª questão começa na hora e não para, mesmo se fechar o navegador.</p>
+      <div class="acoes"><button class="bt sec" id="bSair">Sair</button>
+      ${e.prova_aberta ? `<button class="bt pri" id="bIni">Iniciar prova ▶</button>` : `<button class="bt pri" id="bAtu">Atualizar</button>`}</div>
+      <p class="erro" id="eIni"></p>
+    </div></div></section>`;
+  $("#bSair").onclick = sair;
+  if ($("#bAtu")) $("#bAtu").onclick = carregar;
+  if ($("#bIni")) $("#bIni").onclick = async () => {
+    audio(); const b = $("#bIni"); b.disabled = true;
+    try { estado = await rpc("aluno_iniciar", { p_token: guarda.get("tk_aluno"), p_ua: navigator.userAgent }); render(); }
+    catch (err) { $("#eIni").textContent = err.message; b.disabled = false; }
+  };
+}
+
+function telaQuestao() {
+  const e = estado, ce = e.tipo === "CE";
+  let escolha = null;
+  const C = 2 * Math.PI * 40;
+  app.innerHTML = `<section class="tela tela-q" id="tq"><div class="caixa">
+    <div class="topo-q">
+      <div style="width:44px;height:44px;flex:none">${logo()}</div>
+      <div class="progresso"><small>Questão <b>${e.numero}</b> de ${e.total} · ${esc(e.bloco)}</small>
+        <div class="barra"><i style="width:${((e.numero - 1) / e.total) * 100}%"></i></div></div>
+      <div class="relogio" id="rel-q" aria-live="off"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="40"/><circle class="pg" id="pg" cx="50" cy="50" r="40" stroke-dasharray="${C}" stroke-dashoffset="0"/></svg><span id="seg">--</span></div>
+    </div>
+    <div class="card">
+      <div class="selo"><span class="b">${esc(e.banca || "")}</span><span>${esc(e.tema)}</span><span>${ce ? "Certo ou Errado" : "Múltipla escolha"}</span></div>
+      <p class="enun">${esc(e.enunciado)}</p>
+      <div class="alts ${ce ? "ce" : ""}" role="radiogroup">
+        ${e.alternativas.map(a => `<button class="alt" role="radio" aria-checked="false" data-l="${esc(a.l)}">${ce ? esc(a.t) : `<span class="l">${esc(a.l)}</span><span>${esc(a.t)}</span>`}</button>`).join("")}
+      </div>
+      <div class="acoes">
+        <button class="bt sec" id="bBranco">Deixar em branco</button>
+        <button class="bt pri" id="bConf" disabled>Confirmar resposta ✔</button>
+      </div>
+      <p class="erro" id="eQ"></p>
+    </div></div></section>`;
+  // logo menor no topo
+  const lg = $(".topo-q .logo"); if (lg) { lg.style.width = "44px"; lg.style.filter = "none"; }
+  app.querySelectorAll(".alt").forEach(b => b.onclick = () => {
+    app.querySelectorAll(".alt").forEach(x => { x.classList.remove("sel"); x.setAttribute("aria-checked", "false"); });
+    b.classList.add("sel"); b.setAttribute("aria-checked", "true"); escolha = b.dataset.l; $("#bConf").disabled = false;
+  });
+  const enviar = async (letra) => {
+    if (busy) return; busy = true; pararTimers();
+    app.querySelectorAll("button").forEach(b => b.disabled = true);
+    try { estado = await rpc("aluno_responder", { p_token: guarda.get("tk_aluno"), p_numero: e.numero, p_letra: letra }); busy = false; render(); }
+    catch (err) { busy = false; if (err.codigo === "SESSAO_EXPIRADA") return telaLogin(err.message); $("#eQ").textContent = err.message; setTimeout(carregar, 1500); }
+  };
+  $("#bConf").onclick = () => escolha && enviar(escolha);
+  $("#bBranco").onclick = () => enviar(null);
+
+  const fim = Date.now() + e.restante_seg * 1000; let ultimo = -1;
+  const tique = () => {
+    const r = (fim - Date.now()) / 1000, s = Math.max(0, Math.ceil(r));
+    $("#seg").textContent = s >= 60 ? mmss(s) : s;
+    $("#pg").style.strokeDashoffset = C * (1 - Math.max(0, r) / e.tempo_seg);
+    const rel = $("#rel-q"), tq = $("#tq");
+    rel.classList.toggle("alerta-t", s <= Math.max(15, e.tempo_seg * .33) && s > 10);
+    rel.classList.toggle("critico", s <= 10); tq.classList.toggle("critico", s <= 10);
+    if (s <= 10 && s > 0 && s !== ultimo) somBip(s <= 3);
+    ultimo = s;
+    if (r <= 0) { pararTimers(); esgotou(); }
+  };
+  tique(); timer = setInterval(tique, 200);
+}
+function esgotou() {
+  if (busy) return; busy = true;
+  app.querySelectorAll("button").forEach(b => b.disabled = true);
+  nota(300, 0, .5, "sawtooth", .15, 120);
+  const d = document.createElement("div"); d.className = "esgotado";
+  d.innerHTML = `<div><b>TEMPO ESGOTADO</b><p>Questão ${estado.numero} anulada. Indo para a próxima…</p></div>`;
+  document.body.appendChild(d);
+  setTimeout(async () => { d.remove(); busy = false; await carregar(); }, 3600);
+}
+
+function telaRedacao() {
+  const e = estado;
+  app.innerHTML = `<section class="tela tela-q" id="tq"><div class="caixa" style="max-width:860px">
+    <div class="topo-q">
+      <div style="width:44px;height:44px;flex:none">${logo()}</div>
+      <div class="progresso"><small><b>Redação técnica</b> · etapa final (vale até 10 pontos, corrigida pelo avaliador)</small>
+        <div class="barra"><i style="width:100%"></i></div></div>
+      <div class="relogio" id="rel-q"><svg viewBox="0 0 100 100"><circle class="tr" cx="50" cy="50" r="40"/><circle class="pg" id="pg" cx="50" cy="50" r="40" stroke-dasharray="${2 * Math.PI * 40}"/></svg><span id="seg">--</span></div>
+    </div>
+    <div class="card">
+      <p style="margin-top:0">${esc(e.tema)}</p>
+      <textarea class="red" id="txt" placeholder="Escreva aqui as três versões (problemático, comunicativo, especialista)…">${esc(e.texto)}</textarea>
+      <div class="acoes"><small class="mut" id="info">0 palavras · salvo automaticamente</small>
+      <button class="bt pri" id="bFim">Finalizar prova 🏁</button></div>
+      <p class="erro" id="eR"></p>
+    </div></div></section>`;
+  const lg = $(".topo-q .logo"); if (lg) { lg.style.width = "44px"; lg.style.filter = "none"; }
+  const txt = $("#txt"), C = 2 * Math.PI * 40;
+  const conta = () => { $("#info").textContent = (txt.value.trim() ? txt.value.trim().split(/\s+/).length : 0) + " palavras · salvo automaticamente"; };
+  txt.oninput = conta; conta();
+  let salvo = txt.value;
+  const salvar = async (finalizar) => {
+    if (!finalizar && txt.value === salvo) return;
+    const v = txt.value;
+    const r = await rpc("aluno_redacao", { p_token: guarda.get("tk_aluno"), p_texto: v, p_finalizar: !!finalizar });
+    salvo = v; return r;
+  };
+  autosave = setInterval(() => salvar(false).catch(() => {}), 15000);
+  const finalizar = async () => {
+    if (busy) return; busy = true; pararTimers(); audio();
+    $("#bFim").disabled = true; txt.readOnly = true;
+    try { estado = await salvar(true); busy = false; telaResultado(true); }
+    catch (err) { busy = false; $("#eR").textContent = err.message; $("#bFim").disabled = false; txt.readOnly = false; }
+  };
+  $("#bFim").onclick = () => { if (confirm("Finalizar a prova agora? Depois disso não é possível alterar.")) finalizar(); };
+  const fim = Date.now() + e.restante_seg * 1000; let ultimo = -1;
+  const tique = () => {
+    const r = (fim - Date.now()) / 1000, s = Math.max(0, Math.ceil(r));
+    $("#seg").textContent = mmss(s); $("#pg").style.strokeDashoffset = C * (1 - Math.max(0, r) / e.tempo_seg);
+    $("#rel-q").classList.toggle("alerta-t", s <= 120 && s > 30); $("#rel-q").classList.toggle("critico", s <= 30);
+    if (s <= 10 && s > 0 && s !== ultimo) somBip(s <= 3); ultimo = s;
+    if (r <= 0) finalizar();
+  };
+  tique(); timer = setInterval(tique, 250);
+}
+
+function telaResultado(comSom) {
+  const e = estado, tipo = e.resultado;
+  const cls = tipo === "maxima" ? "max" : tipo === "media" ? "med" : "rep";
+  const icone = tipo === "maxima" ? "🏆" : tipo === "media" ? "👍" : "👎";
+  const titulo = tipo === "maxima" ? "PARABÉNS! NOTA MÁXIMA!" : tipo === "media" ? "PARABÉNS, PASSOU NA MÉDIA!" : "VOCÊ FOI REPROVADO";
+  const frase = tipo === "maxima" ? "Você gabaritou a prova. Desempenho exemplar!" : tipo === "media" ? "Mas você melhora com o tempo. Continue estudando!" : "Revise o POP e os conteúdos com o seu líder.";
+  app.innerHTML = `${tipo === "reprovado" ? '<div class="vinheta"></div>' : ""}<section class="tela"><div class="caixa res ${cls}">
+    <span class="icone" aria-hidden="true">${icone}</span>
+    <h2>${titulo}</h2>
+    <p class="frase">${frase}</p>
+    <div class="card">
+      <div class="nota-grande">${num(e.pontos_obj)}<small> / ${num(e.pontos_max)}</small></div>
+      <p class="mut" style="margin:4px 0 0">Nota da parte objetiva · média para aprovação: ${num(e.media_pct)}%</p>
+      <div class="placar">
+        <div><b class="ok">${e.acertos}</b><span>Acertos</span></div>
+        <div><b style="color:var(--err)">${e.erros}</b><span>Erros</span></div>
+        <div><b class="mut">${e.brancos}</b><span>Em branco</span></div>
+        <div><b style="color:var(--warn)">${e.anuladas}</b><span>Anuladas</span></div>
+      </div>
+      <p class="mut" style="margin:0 0 14px;font-size:14px">Redação: ${e.nota_redacao == null ? "aguardando correção do avaliador" : num(e.nota_redacao) + " / 10"}</p>
+      <div class="acoes" style="justify-content:center"><button class="bt sec" id="bOuvir">🔊 Ouvir de novo</button><button class="bt sec" id="bSair">Sair</button></div>
+    </div></div></section>`;
+  $("#bSair").onclick = sair;
+  $("#bOuvir").onclick = () => { audio(); somResultado(tipo); if (tipo !== "reprovado") confete(tipo); };
+  if (tipo !== "reprovado") confete(tipo);
+  if (comSom) somResultado(tipo);
+}
+
+document.addEventListener("visibilitychange", () => {
+  const tk = guarda.get("tk_aluno");
+  if (!tk || !estado || !["questao", "redacao"].includes(estado.fase) || location.hash === "#avaliador") return;
+  rpc("aluno_evento", { p_token: tk, p_evento: document.hidden ? "saiu_da_tela" : "voltou_a_tela" }).catch(() => {});
+  if (!document.hidden) carregar();
+});
+
+/* =================================================================
+   ÁREA DO AVALIADOR
+   ================================================================= */
+let ADM = { dados: null, aba: "tecnicos" };
+const tkA = () => guarda.get("tk_adm");
+
+function admLogin(msg) {
+  app.innerHTML = `<section class="tela"><div class="caixa">${cabecalhoMarca("Área do avaliador")}
+    <form class="card login" id="fA"><h2 style="font-size:24px;margin-bottom:12px">Entrar como avaliador</h2>
+    <div class="campo"><label for="u">Usuário</label><input id="u" autocomplete="username" required></div>
+    <div class="campo"><label for="p">Senha</label><input id="p" type="password" autocomplete="current-password" required></div>
+    <button class="bt pri" style="width:100%">Entrar</button><p class="erro" id="eA">${esc(msg || "")}</p>
+    <div style="text-align:center"><button type="button" class="link" id="bVolta">Voltar para o login dos técnicos</button></div></form></div></section>`;
+  $("#bVolta").onclick = () => { location.hash = ""; };
+  $("#fA").onsubmit = async ev => {
+    ev.preventDefault();
+    try { const r = await rpc("admin_login", { p_usuario: $("#u").value, p_senha: $("#p").value }); guarda.set("tk_adm", r.token); r.trocar_senha ? admSenha(true) : admCarregar(); }
+    catch (err) { $("#eA").textContent = err.message; }
+  };
+}
+function admSenha(obrigatorio) {
+  const m = document.createElement("div"); m.className = "modal";
+  m.innerHTML = `<form class="card" id="fS"><h2>${obrigatorio ? "Crie a sua senha" : "Trocar senha"}</h2>
+    <p class="mut">${obrigatorio ? "Primeiro acesso: troque a senha provisória por uma só sua (mínimo 8 caracteres)." : "Mínimo 8 caracteres."}</p>
+    <div class="campo"><label for="s1">Nova senha</label><input id="s1" type="password" autocomplete="new-password" required></div>
+    <div class="campo"><label for="s2">Repita a nova senha</label><input id="s2" type="password" autocomplete="new-password" required></div>
+    <div class="acoes">${obrigatorio ? "<span></span>" : `<button type="button" class="bt sec" id="bCanc">Cancelar</button>`}<button class="bt pri">Salvar</button></div><p class="erro" id="eS"></p></form>`;
+  document.body.appendChild(m);
+  if ($("#bCanc", m)) $("#bCanc", m).onclick = () => m.remove();
+  $("#fS", m).onsubmit = async ev => {
+    ev.preventDefault();
+    if ($("#s1", m).value !== $("#s2", m).value) return $("#eS", m).textContent = "As senhas não conferem.";
+    try { await rpc("admin_trocar_senha", { p_token: tkA(), p_nova: $("#s1", m).value }); m.remove(); admCarregar(); }
+    catch (err) { $("#eS", m).textContent = err.message; }
+  };
+}
+async function admCarregar() {
+  if (!tkA()) return admLogin();
+  try { ADM.dados = await rpc("admin_painel", { p_token: tkA() }); admRender(); }
+  catch (err) { if (err.codigo === "SESSAO_EXPIRADA") { guarda.set("tk_adm", null); admLogin(err.message); } else alert(err.message); }
+}
+function statusTag(a) {
+  if (!a.ativo) return `<span class="tag t-ina">Inativo</span>`;
+  if (!a.status) return `<span class="tag t-nao">Não iniciou</span>`;
+  if (a.status === "em_andamento") return `<span class="tag t-and">Fazendo · Q${a.questao_atual}</span>`;
+  if (a.status === "redacao") return `<span class="tag t-and">Na redação</span>`;
+  return { maxima: `<span class="tag t-max">🏆 Nota máxima</span>`, media: `<span class="tag t-med">👍 Aprovado</span>`, reprovado: `<span class="tag t-rep">👎 Reprovado</span>` }[a.resultado] || "";
+}
+const notaFinal = a => a.pontos_obj == null ? null : Math.max(0, Number(a.pontos_obj)) + Number(a.nota_redacao || 0);
+function admRender() {
+  const d = ADM.dados, al = d.alunos;
+  const fin = al.filter(a => a.status === "finalizada");
+  const media = fin.length ? (fin.reduce((s, a) => s + Number(a.pontos_obj), 0) / fin.length).toFixed(1) : "—";
+  app.innerHTML = `<div class="adm">
+    <div class="adm-top"><div style="width:52px">${logo()}</div><div><h1>Portal de Avaliação · Avaliador</h1><span class="mut">${esc(d.config.titulo)}</span></div>
+      <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap"><button class="bt sec peq" id="bAtu">↻ Atualizar</button><button class="bt sec peq" id="bSenha">Trocar senha</button><button class="bt sec peq" id="bSairA">Sair</button></div></div>
+    <div class="kpis">
+      <div class="kpi"><b>${al.length}</b><span>Técnicos cadastrados</span></div>
+      <div class="kpi"><b>${al.filter(a => a.qtd_logins > 0).length}</b><span>Já acessaram (presença)</span></div>
+      <div class="kpi"><b>${al.filter(a => a.status === "em_andamento" || a.status === "redacao").length}</b><span>Fazendo agora</span></div>
+      <div class="kpi"><b>${fin.length}</b><span>Finalizaram</span></div>
+      <div class="kpi"><b>${fin.filter(a => a.resultado !== "reprovado").length} / ${fin.filter(a => a.resultado === "reprovado").length}</b><span>Aprovados / reprovados</span></div>
+      <div class="kpi"><b>${num(media)}</b><span>Média objetiva (de ${d.total_questoes * d.config.pontos_acerto})</span></div>
+    </div>
+    <div class="abas">${[["tecnicos", "Técnicos e notas"], ["acessos", "Registro de acessos"], ["config", "Configurações"]].map(([k, t]) => `<button data-a="${k}" class="${ADM.aba === k ? "on" : ""}">${t}</button>`).join("")}</div>
+    <div id="corpo"></div></div>`;
+  app.querySelectorAll(".abas button").forEach(b => b.onclick = () => { ADM.aba = b.dataset.a; admRender(); });
+  $("#bAtu").onclick = admCarregar; $("#bSenha").onclick = () => admSenha(false);
+  $("#bSairA").onclick = () => { guarda.set("tk_adm", null); location.hash = ""; };
+  ({ tecnicos: abaTecnicos, acessos: abaAcessos, config: abaConfig })[ADM.aba]();
+}
+function abaTecnicos() {
+  const al = ADM.dados.alunos, mx = ADM.dados.total_questoes * ADM.dados.config.pontos_acerto;
+  $("#corpo").innerHTML = `
+    <div class="card" style="margin-bottom:12px"><h3 style="margin-bottom:10px">Cadastrar técnico</h3>
+      <form class="form-linha" id="fAl"><input type="hidden" id="alId">
+        <div class="campo" style="margin:0"><label for="alNome">Nome completo</label><input id="alNome" required></div>
+        <div class="campo" style="margin:0"><label for="alCpf">CPF (usuário e senha)</label><input id="alCpf" inputmode="numeric" required></div>
+        <div class="campo" style="margin:0"><label for="alEq">Equipe</label><input id="alEq" list="equipes" placeholder="Ex.: Infraestrutura"></div>
+        <div style="display:flex;gap:6px"><button class="bt pri" id="bSalvarAl">Salvar</button><button type="button" class="bt sec" id="bLimpar" hidden>Cancelar</button></div>
+      </form>
+      <datalist id="equipes"><option>Infraestrutura</option><option>Operacional Técnico</option><option>Suporte</option><option>Instalação</option></datalist>
+      <details style="margin-top:10px"><summary class="mut" style="cursor:pointer">Cadastrar vários de uma vez</summary>
+        <p class="mut" style="font-size:14px">Cole uma linha por técnico no formato <b>Nome; CPF; Equipe</b> (a equipe é opcional).</p>
+        <textarea id="lote" rows="5" placeholder="Fulano de Tal; 123.456.789-00; Infraestrutura"></textarea>
+        <button class="bt sec peq" id="bLote" style="margin-top:8px">Cadastrar lista</button> <span id="rLote" class="mut"></span></details>
+      <p class="erro" id="eAl"></p></div>
+    <div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+      <h3>Técnicos</h3><input id="busca" placeholder="Buscar por nome ou CPF" style="max-width:280px;margin-left:auto"></div>
+      <div class="rolar"><table class="tab"><thead><tr><th>Nome</th><th>CPF</th><th>Equipe</th><th>Situação</th><th>Objetiva</th><th>Redação</th><th>Final</th><th>Tempo</th><th>Acessos</th><th></th></tr></thead>
+      <tbody id="tb"></tbody></table></div></div>`;
+  mascaraCPF($("#alCpf"));
+  const linhas = (filtro) => al.filter(a => !filtro || (a.nome + a.cpf).toLowerCase().includes(filtro.toLowerCase().replace(/\D/g, "") || filtro.toLowerCase())).map(a => `<tr>
+      <td><b>${esc(a.nome)}</b></td><td style="white-space:nowrap">${fmtCPF(a.cpf)}</td><td>${esc(a.equipe || "—")}</td><td>${statusTag(a)}</td>
+      <td>${a.pontos_obj == null ? "—" : `<b>${num(a.pontos_obj)}</b>/${mx} <small class="mut">(${a.acertos}✔ ${a.erros}✘ ${a.brancos}○ ${a.anuladas}⏱)</small>`}</td>
+      <td>${a.status === "finalizada" ? (a.nota_redacao == null ? `<span class="tag t-and">Corrigir</span>` : num(a.nota_redacao)) : "—"}</td>
+      <td>${notaFinal(a) == null ? "—" : `<b>${num(notaFinal(a))}</b>/100`}</td>
+      <td>${a.tempo_questoes_seg ? mmss(a.tempo_questoes_seg) : "—"}</td>
+      <td title="Último: ${fmtData(a.ultimo_acesso)}">${a.qtd_logins || 0}</td>
+      <td style="white-space:nowrap">
+        ${a.tentativa_id ? `<button class="bt pri peq" data-rel="${a.tentativa_id}">📄 Relatório</button>` : ""}
+        <button class="bt sec peq" data-ed="${a.id}" title="Editar">✎</button>
+        ${a.tentativa_id ? `<button class="bt sec peq" data-lib="${a.id}" title="Liberar nova tentativa">↺</button>` : ""}
+        <button class="bt perigo peq" data-ex="${a.id}" title="Excluir">🗑</button></td></tr>`).join("") || `<tr><td colspan="10" class="mut">Nenhum técnico cadastrado ainda.</td></tr>`;
+  const pinta = () => {
+    $("#tb").innerHTML = linhas($("#busca").value.trim());
+    $("#tb").querySelectorAll("[data-rel]").forEach(b => b.onclick = () => abrirRelatorio(b.dataset.rel));
+    $("#tb").querySelectorAll("[data-ed]").forEach(b => b.onclick = () => { const a = al.find(x => x.id === b.dataset.ed); $("#alId").value = a.id; $("#alNome").value = a.nome; $("#alCpf").value = fmtCPF(a.cpf); $("#alEq").value = a.equipe || ""; $("#bLimpar").hidden = false; $("#alNome").focus(); });
+    $("#tb").querySelectorAll("[data-lib]").forEach(b => b.onclick = async () => { const a = al.find(x => x.id === b.dataset.lib); if (!confirm(`Liberar nova tentativa para ${a.nome}?\nA prova atual será ANULADA (fica guardada no banco, mas sai do painel).`)) return; try { await rpc("admin_liberar_nova", { p_token: tkA(), p_aluno: a.id }); admCarregar(); } catch (err) { alert(err.message); } });
+    $("#tb").querySelectorAll("[data-ex]").forEach(b => b.onclick = async () => { const a = al.find(x => x.id === b.dataset.ex); if (!confirm(`Excluir ${a.nome} e TODAS as provas e acessos dele? Isso não pode ser desfeito.`)) return; try { await rpc("admin_excluir_aluno", { p_token: tkA(), p_id: a.id }); admCarregar(); } catch (err) { alert(err.message); } });
+  };
+  pinta(); $("#busca").oninput = pinta;
+  $("#bLimpar").onclick = () => { $("#fAl").reset(); $("#alId").value = ""; $("#bLimpar").hidden = true; };
+  $("#fAl").onsubmit = async ev => {
+    ev.preventDefault(); $("#eAl").textContent = "";
+    try { await rpc("admin_salvar_aluno", { p_token: tkA(), p_id: $("#alId").value || null, p_nome: $("#alNome").value, p_cpf: $("#alCpf").value, p_equipe: $("#alEq").value, p_ativo: true }); admCarregar(); }
+    catch (err) { $("#eAl").textContent = err.message; }
+  };
+  $("#bLote").onclick = async () => {
+    const ls = $("#lote").value.split("\n").map(l => l.trim()).filter(Boolean); let ok = 0; const falhas = [];
+    for (const l of ls) { const [n, c, eq] = l.split(/[;\t]/).map(s => (s || "").trim()); try { await rpc("admin_salvar_aluno", { p_token: tkA(), p_id: null, p_nome: n, p_cpf: c, p_equipe: eq || "", p_ativo: true }); ok++; } catch (err) { falhas.push(`${n || l}: ${err.message}`); } }
+    $("#rLote").textContent = `${ok} cadastrado(s).`; if (falhas.length) alert("Não cadastrados:\n" + falhas.join("\n")); if (ok) setTimeout(admCarregar, 800);
+  };
+}
+function abaAcessos() {
+  const ac = ADM.dados.acessos;
+  const nomeEv = ev => ({ login: "🔑 Entrou no portal (presença)", inicio_prova: "▶ Iniciou a prova", fim_prova: "🏁 Finalizou a prova", nova_tentativa_liberada: "↺ Nova tentativa liberada" }[ev] || (ev.startsWith("saiu_da_tela") ? "👁 Saiu da tela " + ev.slice(12) : ev.startsWith("voltou_a_tela") ? "↩ Voltou à tela " + ev.slice(13) : ev));
+  $("#corpo").innerHTML = `<div class="card"><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><h3>Registro de acessos (últimos 500)</h3>
+    <button class="bt sec peq" id="bCsv" style="margin-left:auto">⤓ Exportar planilha (CSV)</button></div>
+    <div class="rolar"><table class="tab"><thead><tr><th>Data e hora</th><th>Técnico</th><th>CPF</th><th>Evento</th><th>Aparelho</th></tr></thead><tbody>
+    ${ac.map(x => `<tr><td>${fmtData(x.momento)}</td><td>${esc(x.nome)}</td><td>${fmtCPF(x.cpf)}</td><td>${esc(nomeEv(x.evento))}</td><td class="mut" style="font-size:12px">${esc(aparelho(x.user_agent))}</td></tr>`).join("") || `<tr><td colspan="5" class="mut">Nenhum acesso ainda.</td></tr>`}
+    </tbody></table></div></div>`;
+  $("#bCsv").onclick = () => {
+    const al = ADM.dados.alunos, mx = ADM.dados.total_questoes * ADM.dados.config.pontos_acerto;
+    const L = [["Nome", "CPF", "Equipe", "Situação", "Início", "Fim", "Acertos", "Erros", "Em branco", "Anuladas", `Objetiva (/${mx})`, "Redação (/10)", "Final (/100)", "Logins", "Último acesso"]];
+    al.forEach(a => L.push([a.nome, fmtCPF(a.cpf), a.equipe || "", a.status ? (a.status === "finalizada" ? a.resultado : a.status) : "não iniciou", fmtData(a.iniciada_em), fmtData(a.finalizada_em), a.acertos ?? "", a.erros ?? "", a.brancos ?? "", a.anuladas ?? "", num(a.pontos_obj ?? ""), num(a.nota_redacao ?? ""), num(notaFinal(a) ?? ""), a.qtd_logins || 0, fmtData(a.ultimo_acesso)]));
+    L.push([]); L.push(["Data e hora", "Técnico", "CPF", "Evento"]);
+    ac.forEach(x => L.push([fmtData(x.momento), x.nome, fmtCPF(x.cpf), nomeEv(x.evento)]));
+    const csv = "﻿" + L.map(r => r.map(c => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = "registro-prova-jr.csv"; a.click();
+  };
+}
+function aparelho(ua) { ua = ua || ""; if (!ua) return "—"; const so = /Android/.test(ua) ? "Android" : /iPhone|iPad/.test(ua) ? "iPhone" : /Windows/.test(ua) ? "Windows" : /Mac/.test(ua) ? "Mac" : "Outro"; const nav = /Edg\//.test(ua) ? "Edge" : /Chrome\//.test(ua) ? "Chrome" : /Safari\//.test(ua) ? "Safari" : /Firefox/.test(ua) ? "Firefox" : ""; return so + (nav ? " · " + nav : ""); }
+function abaConfig() {
+  const c = ADM.dados.config, qs = ADM.dados.questoes;
+  $("#corpo").innerHTML = `<div class="card" style="margin-bottom:12px"><h3 style="margin-bottom:10px">Regras da prova</h3>
+    <div class="form-linha" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="campo"><label for="cMed">Média para aprovação (% da objetiva)</label><input id="cMed" type="number" min="0" max="100" step="1" value="${c.media_pct}"></div>
+      <div class="campo"><label for="cRed">Tempo da redação (minutos)</label><input id="cRed" type="number" min="1" step="1" value="${Math.round(c.tempo_redacao_seg / 60)}"></div>
+      <div class="campo"><label for="cAb">Prova</label><select id="cAb"><option value="true" ${c.prova_aberta ? "selected" : ""}>Liberada (técnicos podem iniciar)</option><option value="false" ${!c.prova_aberta ? "selected" : ""}>Fechada (ninguém inicia)</option></select></div>
+    </div>
+    <p class="mut" style="font-size:14px;margin:0">Hoje: ${num(c.media_pct)}% = <b>${num(Math.round(c.media_pct / 100 * qs.length * c.pontos_acerto * 10) / 10)} pontos</b> de ${qs.length * c.pontos_acerto} para passar. Nota máxima = acertar todas as ${qs.length}.</p></div>
+    <div class="card"><h3>Tempo de cada questão (segundos)</h3>
+    <p class="mut" style="font-size:14px">Calculado pelo tamanho do texto: tempo de leitura atenta + 30 s para decidir. Total atual: <b id="tot"></b>.</p>
+    <div class="grade-t">${qs.map(q => `<label>Q${q.numero} · ${q.tipo === "CE" ? "C/E" : "ME"}<input type="number" min="15" step="5" data-q="${q.numero}" value="${q.tempo_seg}"></label>`).join("")}</div>
+    <div class="acoes"><span></span><button class="bt pri" id="bCfg">Salvar configurações</button></div><p class="erro" id="eC"></p></div>`;
+  const tot = () => $("#tot").textContent = mmss([...app.querySelectorAll("[data-q]")].reduce((s, i) => s + Number(i.value || 0), 0)) + " min";
+  tot(); app.querySelectorAll("[data-q]").forEach(i => i.oninput = tot);
+  $("#bCfg").onclick = async () => {
+    const tempos = {}; app.querySelectorAll("[data-q]").forEach(i => tempos[i.dataset.q] = Number(i.value));
+    try { await rpc("admin_config", { p_token: tkA(), p_cfg: { media_pct: Number($("#cMed").value), tempo_redacao_seg: Number($("#cRed").value) * 60, prova_aberta: $("#cAb").value === "true", tempos } }); $("#eC").className = "erro ok"; $("#eC").textContent = "Salvo!"; setTimeout(admCarregar, 700); }
+    catch (err) { $("#eC").className = "erro"; $("#eC").textContent = err.message; }
+  };
+}
+
+/* ================= relatório em PDF ================= */
+const CRIT = ["Gênero injuntivo, clareza e sequência operacional", "Adaptação efetiva aos três perfis de clientes", "Precisão técnica: sinal óptico, Wi-Fi e testes", "Postura profissional, gestão de conflito e transparência", "Organização, correção gramatical e ausência de promessas/dados inventados"];
+function donut(fatias, total) {
+  let a0 = -Math.PI / 2, h = "";
+  const R = 52, r = 32, cx = 62, cy = 62;
+  fatias.filter(f => f.v > 0).forEach(f => {
+    const a1 = a0 + (f.v / total) * Math.PI * 2, g = a1 - a0 > Math.PI ? 1 : 0;
+    if (f.v === total) h += `<circle cx="${cx}" cy="${cy}" r="${(R + r) / 2}" fill="none" stroke="${f.c}" stroke-width="${R - r}"/>`;
+    else h += `<path d="M${cx + R * Math.cos(a0)} ${cy + R * Math.sin(a0)}A${R} ${R} 0 ${g} 1 ${cx + R * Math.cos(a1)} ${cy + R * Math.sin(a1)}L${cx + r * Math.cos(a1)} ${cy + r * Math.sin(a1)}A${r} ${r} 0 ${g} 0 ${cx + r * Math.cos(a0)} ${cy + r * Math.sin(a0)}Z" fill="${f.c}"/>`;
+    a0 = a1;
+  });
+  const leg = fatias.map((f, i) => `<rect x="138" y="${18 + i * 22}" width="12" height="12" rx="2" fill="${f.c}"/><text x="156" y="${28 + i * 22}" font-size="11" fill="#14213d">${f.n}: <tspan font-weight="700">${f.v}</tspan> (${Math.round(f.v / total * 100)}%)</text>`).join("");
+  return `<svg viewBox="0 0 300 124" width="100%">${h}<text x="62" y="60" text-anchor="middle" font-size="20" font-weight="800" fill="#0b1a33">${Math.round(fatias[0].v / total * 100)}%</text><text x="62" y="76" text-anchor="middle" font-size="9" fill="#5d6b86">de acerto</text>${leg}</svg>`;
+}
+function barrasBloco(blocos) {
+  const W = 330; let h = "";
+  blocos.forEach((b, i) => {
+    const y = 8 + i * 46, w = 200;
+    const seg = [["ac", "#13814f"], ["er", "#c62828"], ["br", "#9ca3af"], ["an", "#d97706"]]; let x = 112;
+    h += `<text x="0" y="${y + 13}" font-size="10.5" font-weight="700" fill="#14213d">${b.nome}</text><text x="0" y="${y + 27}" font-size="9" fill="#5d6b86">${b.ac}/${b.tot} acertos · ${b.pts >= 0 ? "+" : ""}${b.pts} pts</text>`;
+    seg.forEach(([k, c]) => { const ww = b[k] / b.tot * w; if (ww > 0) { h += `<rect x="${x}" y="${y + 4}" width="${ww}" height="22" fill="${c}"/>`; if (ww > 14) h += `<text x="${x + ww / 2}" y="${y + 19}" font-size="10" fill="#fff" text-anchor="middle" font-weight="700">${b[k]}</text>`; } x += ww; });
+  });
+  h += `<g font-size="9" fill="#14213d">${[["Acerto", "#13814f"], ["Erro", "#c62828"], ["Branco", "#9ca3af"], ["Anulada", "#d97706"]].map(([n, c], i) => `<rect x="${112 + i * 52}" y="100" width="9" height="9" fill="${c}"/><text x="${124 + i * 52}" y="108">${n}</text>`).join("")}</g>`;
+  return `<svg viewBox="0 0 ${W} 114" width="100%">${h}</svg>`;
+}
+function barrasTempo(qs, resp, tempos) {
+  const W = 700, H = 120, bw = W / qs.length; let h = "";
+  qs.forEach((q, i) => {
+    const lim = q.tempo_seg, us = Number(tempos[q.numero] || 0), x = i * bw + 3, maxS = 100;
+    const hl = lim / maxS * 86, hu = us / maxS * 86, r = resp[q.numero];
+    const cor = r === "ANULADA" ? "#d97706" : r === "BRANCO" || r == null ? "#9ca3af" : r === q.gabarito ? "#13814f" : "#c62828";
+    h += `<rect x="${x}" y="${92 - hl}" width="${bw - 6}" height="${hl}" fill="#e3e8f0"/><rect x="${x + 3}" y="${92 - hu}" width="${bw - 12}" height="${hu}" fill="${cor}"/><text x="${x + (bw - 6) / 2}" y="104" font-size="8.5" text-anchor="middle" fill="#14213d">${q.numero}</text>`;
+  });
+  h += `<text x="0" y="118" font-size="8.5" fill="#5d6b86">Barra cinza = tempo disponível · barra colorida = tempo usado (verde acerto, vermelho erro, cinza branco, laranja anulada)</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%">${h}</svg>`;
+}
+async function abrirRelatorio(id) {
+  let d; try { d = await rpc("admin_detalhe", { p_token: tkA(), p_tentativa: id }); } catch (err) { return alert(err.message); }
+  const t = d.tentativa, al = d.aluno, c = d.config, qs = d.questoes, resp = t.respostas || {}, tempos = t.tempos || {};
+  const mx = qs.length * c.pontos_acerto, fin = t.status === "finalizada";
+  const st = q => { const r = resp[q.numero]; return r == null ? "pend" : r === "ANULADA" ? "an" : r === "BRANCO" ? "br" : r === q.gabarito ? "ok" : "er"; };
+  const cont = { ok: 0, er: 0, br: 0, an: 0, pend: 0 }; qs.forEach(q => cont[st(q)]++);
+  const blocos = [...new Set(qs.map(q => q.bloco))].map(nome => { const b = qs.filter(q => q.bloco === nome), o = { nome, tot: b.length, ac: 0, er: 0, br: 0, an: 0 }; b.forEach(q => { const s = st(q); if (s === "ok") o.ac++; else if (s === "er") o.er++; else if (s === "an") o.an++; else o.br++; }); o.pts = o.ac * c.pontos_acerto + o.er * c.pontos_erro; return o; });
+  const pts = t.pontos_obj ?? (cont.ok * c.pontos_acerto + cont.er * c.pontos_erro);
+  const final = Math.max(0, Number(pts)) + Number(t.nota_redacao || 0);
+  const dur = t.finalizada_em ? Math.round((new Date(t.finalizada_em) - new Date(t.iniciada_em)) / 1000) : null;
+  const saidas = (d.acessos || []).filter(a => a.evento.startsWith("saiu_da_tela"));
+  const logins = (d.acessos || []).filter(a => a.evento === "login");
+  const resTxt = { maxima: "NOTA MÁXIMA", media: "APROVADO NA MÉDIA", reprovado: "REPROVADO" }[t.resultado] || (t.status === "redacao" ? "NA REDAÇÃO" : "EM ANDAMENTO");
+  const resCor = { maxima: "#b7791f", media: "#13814f", reprovado: "#c62828" }[t.resultado] || "#2f4fd0";
+  // pontos de atenção
+  const aten = [];
+  const ruins = qs.filter(q => ["er", "an"].includes(st(q)));
+  const porTema = {}; ruins.forEach(q => { const k = q.bloco; (porTema[k] = porTema[k] || []).push(q.numero); });
+  blocos.forEach(b => { const pct = Math.round(b.ac / b.tot * 100); if (pct < c.media_pct) aten.push(`<b>${b.nome}</b>: ${pct}% de acerto (abaixo da média de ${num(c.media_pct)}%) — reforçar este bloco.`); });
+  if (cont.an) aten.push(`<b>${cont.an} questão(ões) anulada(s) por tempo</b> (Q${qs.filter(q => st(q) === "an").map(q => q.numero).join(", Q")}) — dificuldade de leitura/decisão sob pressão.`);
+  if (cont.er >= 3) aten.push(`<b>${cont.er} erros</b> custaram ${Math.abs(cont.er * c.pontos_erro)} pontos — avaliar se houve chute (erro vale ${num(c.pontos_erro)}).`);
+  const rap = qs.filter(q => st(q) === "er" && Number(tempos[q.numero]) <= q.tempo_seg * .3);
+  if (rap.length) aten.push(`Respondeu errado muito rápido em Q${rap.map(q => q.numero).join(", Q")} — possível resposta sem leitura completa.`);
+  if (saidas.length) aten.push(`<b>Saiu da tela ${saidas.length} vez(es)</b> durante a prova: ${saidas.map(s => esc(s.evento.slice(13).replace(/[()]/g, ""))).join("; ")}.`);
+  if (t.status === "finalizada" && !(t.redacao || "").trim()) aten.push("Redação entregue em branco.");
+  if (!aten.length) aten.push("Nenhum ponto crítico identificado. Manter o acompanhamento de rotina.");
+  const linhasResp = (lista) => lista.map(q => { const s = st(q), r = resp[q.numero]; const rt = { ok: "✔ Acerto", er: "✘ Erro", br: "○ Branco", an: "⏱ Anulada", pend: "—" }[s]; return `<tr><td>${q.numero}</td><td>${q.bloco === "Suporte" ? "Sup." : "Inst."}</td><td>${q.tipo === "CE" ? "C/E" : "ME"}</td><td><b>${r && r.length === 1 ? r : "—"}</b></td><td>${q.gabarito}</td><td class="c-${s === "ok" ? "ok" : s === "er" ? "er" : s === "an" ? "an" : "br"}">${rt}</td><td>${tempos[q.numero] ?? "—"}s/${q.tempo_seg}s</td></tr>`; }).join("");
+  const meio = Math.ceil(qs.length / 2);
+  const crit = t.criterios_redacao || [];
+  const cab = (pg) => `<div class="r-cab"><div style="width:52px">${$("#tpl-logo").innerHTML.replace('class="logo"', 'class="logo-r"')}</div><div><h2>Relatório de Avaliação Técnica</h2><div style="font-size:9pt;color:#4a5875">${esc(c.titulo)}</div></div><div class="d">JR Telecom · Camaçari<br>Página ${pg} · emitido em ${new Date().toLocaleString("pt-BR")}</div></div>`;
+  const R = document.createElement("div"); R.id = "rel";
+  R.innerHTML = `<div class="barra-rel"><span style="color:#a9b8d3;margin-right:auto;align-self:center;font-size:14px">Para salvar em PDF: clique em <b>Gerar PDF</b> e escolha <b>“Salvar como PDF”</b>.</span><button class="bt pri peq" id="bPdf">⤓ Gerar PDF</button><button class="bt sec peq" id="bFecha">Fechar</button></div>
+  <div class="folha">${cab(1)}
+    <div class="r-id"><div><small>Técnico</small><b>${esc(al.nome)}</b></div><div><small>CPF</small>${fmtCPF(al.cpf)}</div><div><small>Equipe</small>${esc(al.equipe || "—")}</div><div><small>Resultado</small><b style="color:${resCor}">${resTxt}</b></div>
+    <div><small>Presença (1º acesso)</small>${fmtData(logins[0]?.momento)}</div><div><small>Início da prova</small>${fmtData(t.iniciada_em)}</div><div><small>Término</small>${fmtData(t.finalizada_em)}</div><div><small>Duração total</small>${dur != null ? mmss(dur) + " min" : "—"}</div></div>
+    <div class="r-notas"><div><b>${num(pts)}</b><small>Objetiva / ${mx}</small></div><div><b>${t.nota_redacao == null ? "—" : num(t.nota_redacao)}</b><small>Redação / 10</small></div><div><b style="color:${resCor}">${fin ? num(final) : "—"}</b><small>Nota final / 100</small></div><div><b>${Math.round(cont.ok / qs.length * 100)}%</b><small>Aproveitamento</small></div></div>
+    <h3>Desempenho geral</h3>
+    <div class="r-graf"><div>${donut([{ n: "Acertos", v: cont.ok, c: "#13814f" }, { n: "Erros", v: cont.er, c: "#c62828" }, { n: "Em branco", v: cont.br + cont.pend, c: "#9ca3af" }, { n: "Anuladas (tempo)", v: cont.an, c: "#d97706" }], qs.length)}</div><div>${barrasBloco(blocos)}</div></div>
+    <h3>Tempo por questão</h3>${barrasTempo(qs, resp, tempos)}
+    <h3>Pontos de atenção para acompanhamento</h3><ul class="r-aten">${aten.map(a => `<li>${a}</li>`).join("")}</ul>
+    <h3>Questões a revisar com o técnico</h3>
+    <table class="r-tab"><thead><tr><th>Q</th><th>Tema</th><th>Marcou</th><th>Certa</th><th>Comentário do gabarito</th></tr></thead><tbody>
+    ${ruins.length ? ruins.map(q => `<tr><td>${q.numero}</td><td>${esc(q.tema)}</td><td class="${st(q) === "an" ? "c-an" : "c-er"}">${st(q) === "an" ? "Anulada" : resp[q.numero]}</td><td class="c-ok">${q.gabarito}</td><td>${esc(q.comentario)}</td></tr>`).join("") : `<tr><td colspan="5">Nenhuma — todas as questões respondidas corretamente.</td></tr>`}</tbody></table>
+  </div>
+  <div class="folha">${cab(2)}
+    <h3>Folha de respostas (anexo da prova respondida)</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <table class="r-tab"><thead><tr><th>Q</th><th>Bloco</th><th>Tipo</th><th>Marcou</th><th>Gab.</th><th>Situação</th><th>Tempo</th></tr></thead><tbody>${linhasResp(qs.slice(0, meio))}</tbody></table>
+      <table class="r-tab"><thead><tr><th>Q</th><th>Bloco</th><th>Tipo</th><th>Marcou</th><th>Gab.</th><th>Situação</th><th>Tempo</th></tr></thead><tbody>${linhasResp(qs.slice(meio))}</tbody></table>
+    </div>
+    <p style="font-size:8.5pt;color:#5d6b86;margin:4px 0 0">Pontuação: acerto ${num(c.pontos_acerto)} · erro ${num(c.pontos_erro)} · branco/anulada 0. A letra marcada já está convertida para a ordem original do caderno (as alternativas foram embaralhadas na tela do técnico).</p>
+    <h3>Redação técnica entregue</h3>
+    <div class="r-red">${esc(t.redacao || "(sem texto)")}</div>
+    <h3>Correção da redação</h3>
+    <table class="r-tab"><thead><tr><th>Critério</th><th style="width:60px">Nota</th></tr></thead><tbody>${CRIT.map((k, i) => `<tr><td>${k}</td><td><b>${crit[i] ?? "—"}</b> / 2</td></tr>`).join("")}<tr><td style="text-align:right"><b>Total da redação</b></td><td><b>${t.nota_redacao == null ? "—" : num(t.nota_redacao)}</b> / 10</td></tr></tbody></table>
+    <div class="corr nao-imprime"><b style="grid-column:1/-1">Lançar a correção (0 a 2 por critério) — não aparece no PDF</b>${CRIT.map((k, i) => `<span>${k}</span><input type="number" min="0" max="2" step="0.5" data-c="${i}" value="${crit[i] ?? ""}">`).join("")}<span></span><button class="bt pri peq" id="bCorr">Salvar nota da redação</button></div>
+    <div class="r-ass"><div>${esc(al.nome)}<br>Técnico avaliado</div><div>Igor Vieira<br>Avaliador · JR Telecom Camaçari</div></div>
+  </div>`;
+  document.body.appendChild(R); R.scrollTop = 0;
+  R.querySelectorAll(".logo-r").forEach(s => { s.setAttribute("width", "52"); s.setAttribute("height", "52"); s.querySelectorAll(".anel,.brilho,.nucleo").forEach(x => x.style.animation = "none"); });
+  $("#bFecha").onclick = () => { R.remove(); document.title = "Portal de Avaliação Técnica · JR Telecom"; admCarregar(); };
+  $("#bPdf").onclick = () => { document.title = `Prova JR - ${al.nome}`; window.print(); };
+  $("#bCorr").onclick = async () => {
+    const v = [...R.querySelectorAll("[data-c]")].map(i => i.value === "" ? null : Math.min(2, Math.max(0, Number(i.value))));
+    if (v.some(x => x == null || isNaN(x))) return alert("Preencha os 5 critérios (0 a 2).");
+    try { await rpc("admin_corrigir_redacao", { p_token: tkA(), p_tentativa: id, p_criterios: v }); R.remove(); abrirRelatorio(id); } catch (err) { alert(err.message); }
+  };
+}
+
+/* ================= roteamento ================= */
+function rota() {
+  if (location.hash === "#avaliador") { pararTimers(); tkA() ? admCarregar() : admLogin(); }
+  else carregar();
+}
+addEventListener("hashchange", rota);
+try { speechSynthesis.getVoices(); } catch (_) {}
+rota();
+</script>
+</body>
+</html>
