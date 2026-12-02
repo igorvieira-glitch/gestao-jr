@@ -289,7 +289,8 @@ const ERROS = {
   CPF_DUPLICADO: "Já existe um técnico com esse CPF.",
   NOME_VAZIO: "Informe o nome.",
   SENHA_CURTA: "A senha precisa ter pelo menos 8 caracteres.",
-  SEM_PROVA: "Nenhuma prova em andamento."
+  SEM_PROVA: "Nenhuma prova em andamento.",
+  SEM_TENTATIVAS: "Você já usou todas as tentativas permitidas para esta prova."
 };
 async function rpc(fn, args) {
   let r;
@@ -457,6 +458,7 @@ function telaInicio() {
     ${cabecalhoMarca("Portal de Avaliação Técnica")}
     <div class="card">
       <h2 style="font-size:26px">Olá, ${esc(e.nome.split(" ")[0])}!</h2>
+      <p style="margin:6px 0 0"><span class="tag ${e.tentativa > 1 ? "t-rep" : "t-and"}">Tentativa ${Math.min(e.tentativa, e.max_tentativas)} de ${e.max_tentativas}</span>${e.tentativa > 1 && !e.sem_tentativas ? ` <span class="mut" style="font-size:14px">— ${e.tentativa >= e.max_tentativas ? "é a sua última chance. " : ""}As questões e a ordem serão diferentes da tentativa anterior.</span>` : ""}</p>
       <p class="mut" style="margin:4px 0 0">${esc(e.titulo)}</p>
       <ul class="regras">
         <li><b class="ic">📋</b><span><b>${e.total} questões</b> objetivas (Suporte e Padrão de Instalações), uma por vez, + <b>redação técnica</b> no final.</span></li>
@@ -468,7 +470,7 @@ function telaInicio() {
       ${e.prova_aberta ? "" : `<p class="alerta">A prova ainda não foi liberada pelo avaliador. Aguarde e toque em “Atualizar”.</p>`}
       <p class="alerta">⚠️ Ao tocar em <b>Iniciar prova</b>, o relógio da 1ª questão começa na hora e não para, mesmo se fechar o navegador.</p>
       <div class="acoes"><button class="bt sec" id="bSair">Sair</button>
-      ${e.prova_aberta ? `<button class="bt pri" id="bIni">Iniciar prova ▶</button>` : `<button class="bt pri" id="bAtu">Atualizar</button>`}</div>
+      ${e.sem_tentativas ? `<span class="tag t-rep" style="align-self:center">Tentativas esgotadas</span>` : e.prova_aberta ? `<button class="bt pri" id="bIni">Iniciar prova ▶</button>` : `<button class="bt pri" id="bAtu">Atualizar</button>`}</div>
       <p class="erro" id="eIni"></p>
     </div></div></section>`;
   $("#bSair").onclick = sair;
@@ -615,10 +617,17 @@ function telaResultado(comSom) {
         <div><b style="color:var(--warn)">${e.anuladas}</b><span>Anuladas</span></div>
       </div>
       <p class="mut" style="margin:0 0 14px;font-size:14px">Redação: ${e.nota_redacao == null ? "aguardando correção do avaliador" : num(e.nota_redacao) + " / 10"}</p>
+      <p class="mut" style="margin:0 0 12px;font-size:14px">Tentativa ${e.tentativa || 1} de ${e.max_tentativas || 1}${tipo === "reprovado" && !e.pode_tentar ? " · você já usou todas as tentativas." : ""}</p>
+      ${e.pode_tentar ? `<button class="bt pri" id="bDeNovo" style="width:100%;margin-bottom:10px;font-size:19px">🔁 Tentar de novo</button><p class="mut" style="margin:-4px 0 12px;font-size:13px">Você tem mais ${e.max_tentativas - e.tentativa} ${e.max_tentativas - e.tentativa > 1 ? "chances" : "chance"}. As questões mudam de versão e de ordem.</p>` : ""}
       <div class="acoes" style="justify-content:center"><button class="bt sec" id="bOuvir">🔊 Ouvir de novo</button><button class="bt sec" id="bSair">Sair</button></div>
     </div></div></section>`;
   $("#bSair").onclick = sair;
   $("#bOuvir").onclick = () => { audio(); somResultado(tipo); if (tipo !== "reprovado") confete(tipo); else negativo(); };
+  if ($("#bDeNovo")) $("#bDeNovo").onclick = async () => {
+    const b = $("#bDeNovo"); b.disabled = true;
+    try { estado = await rpc("aluno_nova_tentativa", { p_token: guarda.get("tk_aluno") }); try { speechSynthesis.cancel(); } catch (_) {} render(); }
+    catch (err) { b.disabled = false; alert(err.message); }
+  };
   if (tipo !== "reprovado") confete(tipo); else negativo();
   if (comSom) somResultado(tipo);
 }
@@ -674,9 +683,10 @@ async function admCarregar() {
 function statusTag(a) {
   if (!a.ativo) return `<span class="tag t-ina">Inativo</span>`;
   if (!a.status) return `<span class="tag t-nao">Não iniciou</span>`;
-  if (a.status === "em_andamento") return `<span class="tag t-and">Fazendo · Q${a.questao_atual}</span>`;
+  const tn = a.tentativa_n > 1 ? ` · ${a.tentativa_n}ª tent.` : "";
+  if (a.status === "em_andamento") return `<span class="tag t-and">Fazendo · Q${a.questao_atual}${tn}</span>`;
   if (a.status === "redacao") return `<span class="tag t-and">Na redação</span>`;
-  return { maxima: `<span class="tag t-max">🏆 Nota máxima</span>`, media: `<span class="tag t-med">👍 Aprovado</span>`, reprovado: `<span class="tag t-rep">👎 Reprovado</span>` }[a.resultado] || "";
+  return ({ maxima: `<span class="tag t-max">🏆 Nota máxima${tn}</span>`, media: `<span class="tag t-med">👍 Aprovado${tn}</span>`, reprovado: `<span class="tag t-rep">👎 Reprovado${tn}</span>` }[a.resultado] || "") + (a.resultado === "reprovado" && (a.tentativas_usadas || 0) < (ADM.dados.config.max_tentativas || 1) ? ` <span class="tag t-nao">pode refazer</span>` : "");
 }
 const notaFinal = a => a.pontos_obj == null ? null : Math.max(0, Number(a.pontos_obj)) + Number(a.nota_redacao || 0);
 function admRender() {
@@ -778,9 +788,10 @@ function aparelho(ua) { ua = ua || ""; if (!ua) return "—"; const so = /Androi
 function abaConfig() {
   const c = ADM.dados.config, qs = ADM.dados.questoes;
   $("#corpo").innerHTML = `<div class="card" style="margin-bottom:12px"><h3 style="margin-bottom:10px">Regras da prova</h3>
-    <div class="form-linha" style="grid-template-columns:1fr 1fr 1fr">
+    <div class="form-linha" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
       <div class="campo"><label for="cMed">Média para aprovação (% da objetiva)</label><input id="cMed" type="number" min="0" max="100" step="1" value="${c.media_pct}"></div>
       <div class="campo"><label for="cRed">Tempo da redação (minutos)</label><input id="cRed" type="number" min="1" step="1" value="${Math.round(c.tempo_redacao_seg / 60)}"></div>
+      <div class="campo"><label for="cTent">Tentativas por técnico</label><input id="cTent" type="number" min="1" max="10" step="1" value="${c.max_tentativas || 2}"></div>
       <div class="campo"><label for="cAb">Prova</label><select id="cAb"><option value="true" ${c.prova_aberta ? "selected" : ""}>Liberada (técnicos podem iniciar)</option><option value="false" ${!c.prova_aberta ? "selected" : ""}>Fechada (ninguém inicia)</option></select></div>
     </div>
     <p class="mut" style="font-size:14px;margin:0">Hoje: ${num(c.media_pct)}% = <b>${num(Math.round(c.media_pct / 100 * qs.length * c.pontos_acerto * 10) / 10)} pontos</b> de ${qs.length * c.pontos_acerto} para passar. Nota máxima = acertar todas as ${qs.length}.</p></div>
@@ -803,7 +814,7 @@ function abaConfig() {
   };
   $("#bCfg").onclick = async () => {
     const tempos = {}; app.querySelectorAll("[data-q]").forEach(i => tempos[i.dataset.q] = Number(i.value));
-    try { await rpc("admin_config", { p_token: tkA(), p_cfg: { media_pct: Number($("#cMed").value), tempo_redacao_seg: Number($("#cRed").value) * 60, prova_aberta: $("#cAb").value === "true", tempos } }); $("#eC").className = "erro ok"; $("#eC").textContent = "Salvo!"; setTimeout(admCarregar, 700); }
+    try { await rpc("admin_config", { p_token: tkA(), p_cfg: { media_pct: Number($("#cMed").value), tempo_redacao_seg: Number($("#cRed").value) * 60, prova_aberta: $("#cAb").value === "true", max_tentativas: Number($("#cTent").value), tempos } }); $("#eC").className = "erro ok"; $("#eC").textContent = "Salvo!"; setTimeout(admCarregar, 700); }
     catch (err) { $("#eC").className = "erro"; $("#eC").textContent = err.message; }
   };
 }
