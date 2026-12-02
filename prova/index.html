@@ -200,6 +200,11 @@ textarea.red{min-height:46vh;resize:vertical;line-height:1.6}
 .r-ass div{border-top:1px solid #14213d;padding-top:4px}
 .corr{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center;font-size:9.5pt;background:#fff7ec;border:1px dashed #f28c1e;border-radius:8px;padding:8px 10px;margin-top:8px}
 .corr input{width:70px;color:#14213d;background:#fff;border:1px solid #c9d2e0;padding:4px 6px}
+.corr .crit{display:grid;gap:2px}
+.corr .sug{font-size:8.5pt;color:#7a4a0c}
+.corr .sug b{color:#b45309}
+.corr input.sugerida{background:#fff3df;border-color:#f28c1e}
+.corr .aviso{grid-column:1/-1;font-size:8.5pt;color:#5d6b86;margin:0}
 @media print{
   @page{size:A4;margin:0}
   body *{visibility:hidden}
@@ -783,6 +788,61 @@ function barrasTempo(qs, resp, tempos) {
   h += `<text x="0" y="118" font-size="8.5" fill="#5d6b86">Barra cinza = tempo disponível · barra colorida = tempo usado (verde acerto, vermelho erro, cinza branco, laranja anulada)</text>`;
   return `<svg viewBox="0 0 ${W} ${H}" width="100%">${h}</svg>`;
 }
+/* ===== sugestão automática da nota da redação (regras objetivas; o avaliador revisa) ===== */
+function sugerirRedacao(texto) {
+  const bruto = String(texto || "");
+  const t = bruto.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  const tokens = t.match(/[a-z0-9]+(?:[.,][0-9]+)?/g) || [];
+  const palavras = tokens.filter(w => /[a-z]/.test(w));
+  const comuns = new Set("de a o que e do da em um uma para com nao os as no na se por mais dos das como mas ao aos ou quando muito nos ja eu tambem so pelo pela ate isso ela ele entre depois sem mesmo seu sua seus suas voce voces este esta esse essa isto aqui ali bem ser estar ter fazer pode deve sempre nunca entao porque pois sobre cada todo toda todos todas outro outra seja sao foi era esta estao tem vamos vai sinal rede internet cliente teste testes velocidade roteador".split(" "));
+  const taxaComum = palavras.length ? palavras.filter(w => comuns.has(w)).length / palavras.length : 0;
+  const R = (v) => Math.max(0, Math.min(2, Math.round(v * 2) / 2));
+  const conta = (re) => (t.match(re) || []).length;
+  if (palavras.length < 40 || taxaComum < .12) {
+    const m = palavras.length < 40 ? `texto curto demais (${palavras.length} palavras)` : "texto sem frases reconhecíveis em português";
+    return [0, 0, 0, 0, 0].map(n => ({ n, m: "Sem conteúdo avaliável: " + m + "." }));
+  }
+  const out = [];
+  // 1) gênero injuntivo, clareza e sequência
+  const imp = conta(/\b(verifique|mantenha|evite|reinicie|posicione|conecte|utilize|use|observe|acompanhe|registre|teste|testem|aguarde|desligue|ligue|aproxime|afaste|confira|anote|informe|solicite|procure|deixe|coloque|retire|mude|troque|prefira|faca|entre|ligue|acione|avise|feche|abra|mova|compare|repita|chame)\b/g);
+  const seq = conta(/\b(primeiro|primeiramente|em seguida|depois|logo apos|por fim|finalmente|em primeiro lugar|segundo passo|passo)\b|(^|\n)\s*(\d+[.)-]|[-•])/g);
+  let n1 = imp >= 8 ? 1.5 : imp >= 4 ? 1 : imp >= 2 ? .5 : 0; if (seq >= 2 && imp >= 2) n1 += .5;
+  out.push({ n: R(n1), m: `${imp} verbo(s) no imperativo e ${seq} marcador(es) de sequência.` });
+  // 2) adaptação aos três perfis
+  const perfis = [/problemat|hostil|irritad|insatisfeit|nervos|reclamao/, /comunicativ|sociavel|social|conversador|extrovert/, /especialista|analitic|tecnico|exigente/].map(re => re.test(t));
+  const qp = perfis.filter(Boolean).length;
+  const blocos = bruto.split(/\n\s*\n|\n(?=\s*(?:\(?[1-3][).:-]|perfil|versao|cliente))/i).filter(b => b.trim().split(/\s+/).length >= 25).length;
+  let n2 = qp === 3 ? 1.5 : qp === 2 ? 1 : qp === 1 ? .5 : 0; if (qp === 3 && blocos >= 3) n2 += .5;
+  out.push({ n: R(n2), m: `${qp} de 3 perfis identificados${qp === 3 ? (blocos >= 3 ? ", em versões separadas" : ", mas sem versões bem separadas") : ""}.` });
+  // 3) precisão técnica
+  let n3 = 0; const ok3 = [], er3 = [];
+  if (/2[.,]4\s*ghz/.test(t) && /\b5\s*ghz/.test(t)) { n3 += .5; ok3.push("2,4 e 5 GHz"); }
+  if (/(alcance|parede|obstacul|distancia)/.test(t) && /(velocidade|capacidade|taxa)/.test(t)) { n3 += .5; ok3.push("alcance × capacidade"); }
+  if (/gateway|rede local|roteador/.test(t) && /extern|internet|8\.8\.8\.8|fora da (sua )?rede/.test(t) && /ping/.test(t)) { n3 += .5; ok3.push("ping local × externo"); }
+  if (/dbm|sinal optic|potencia/.test(t)) { n3 += .5; ok3.push("leitura óptica"); }
+  if (/5\s*ghz[^.]{0,40}(sempre|e) (melhor|superior)|2[.,]4\s*ghz[^.]{0,40}sempre (melhor|superior)/.test(t)) { n3 -= .5; er3.push("diz que uma banda é sempre superior"); }
+  if (/-\s*2[2-9][^.]{0,40}(otim|excelente|perfeit)|(otim|excelente|perfeit)[^.]{0,40}-\s*2[2-9]/.test(t)) { n3 -= .5; er3.push("chama de ótima leitura fora do padrão"); }
+  if (/ping (ao|no|para o) (gateway|roteador)[^.]{0,60}(comprova|garante|prova)/.test(t)) { n3 -= .5; er3.push("ping ao gateway tratado como prova da internet"); }
+  out.push({ n: R(n3), m: (ok3.length ? "Explica: " + ok3.join(", ") + "." : "Não explica os pontos técnicos pedidos.") + (er3.length ? " Erro: " + er3.join("; ") + "." : "") });
+  // 4) postura profissional e transparência
+  const pos = conta(/\b(entendo|compreendo|lamento|sinto muito|agradec|obrigad|por favor|juntos|vamos|acompanh|transparen|registr|evidenc|retorno|mostr|demonstr|explic|disponivel|contato)/g);
+  const neg = conta(/culpa (e|eh) (sua|do cliente)|voce esta errad|problema (e|eh) seu|nao e problema nosso|se vira|burro|ignorante/g);
+  let n4 = pos >= 6 ? 2 : pos >= 4 ? 1.5 : pos >= 2 ? 1 : pos >= 1 ? .5 : 0; n4 -= neg;
+  out.push({ n: R(n4), m: `${pos} sinal(is) de acolhimento/transparência${neg ? `; ${neg} expressão(ões) inadequada(s)` : ""}.` });
+  // 5) organização, gramática e ausência de promessas/dados inventados
+  let n5 = 2; const p5 = [];
+  const prom = conta(/\b(garant|prometo|com certeza (vai|fica|resolve)|nunca mais|100\s*%|sem falta)/g);
+  if (prom) { n5 -= Math.min(1, prom * .5); p5.push(`${prom} promessa(s) sem validação`); }
+  const inv = conta(/\b\d+[.,]?\d*\s*(mbps|ms|megas?)\b/g);
+  if (inv) { n5 -= .5; p5.push("cita números de velocidade/latência (não fornecidos)"); }
+  const frases = bruto.split(/[.!?]+\s+/).filter(f => f.trim().length > 3);
+  const maius = frases.length ? frases.filter(f => /^[\s"“(-]*[A-ZÁÉÍÓÚÂÊÔÃÕÇ0-9]/.test(f.trim())).length / frases.length : 0;
+  if (maius < .6) { n5 -= .5; p5.push("frases sem inicial maiúscula"); }
+  if (frases.length && palavras.length / frases.length > 40) { n5 -= .5; p5.push("frases longas demais"); }
+  if (palavras.length < 120) { n5 -= .5; p5.push(`texto curto (${palavras.length} palavras)`); }
+  out.push({ n: R(n5), m: p5.length ? p5.join("; ") + "." : "Organizado, sem promessas nem números inventados." });
+  return out;
+}
 async function abrirRelatorio(id) {
   let d; try { d = await rpc("admin_detalhe", { p_token: tkA(), p_tentativa: id }); } catch (err) { return alert(err.message); }
   const t = d.tentativa, al = d.aluno, c = d.config, qs = d.questoes, resp = t.respostas || {}, tempos = t.tempos || {};
@@ -812,6 +872,7 @@ async function abrirRelatorio(id) {
   const linhasResp = (lista) => lista.map(q => { const s = st(q), r = resp[q.numero]; const rt = { ok: "✔ Acerto", er: "✘ Erro", br: "○ Branco", an: "⏱ Anulada", pend: "—" }[s]; return `<tr><td>${q.numero}</td><td>${q.bloco === "Suporte" ? "Sup." : "Inst."}</td><td>${q.tipo === "CE" ? "C/E" : "ME"}</td><td><b>${r && r.length === 1 ? r : "—"}</b></td><td>${q.gabarito}</td><td class="c-${s === "ok" ? "ok" : s === "er" ? "er" : s === "an" ? "an" : "br"}">${rt}</td><td>${tempos[q.numero] ?? "—"}s/${q.tempo_seg}s</td></tr>`; }).join("");
   const meio = Math.ceil(qs.length / 2);
   const crit = t.criterios_redacao || [];
+  const sug = sugerirRedacao(t.redacao);
   const cab = (pg) => `<div class="r-cab"><div style="width:52px">${$("#tpl-logo").innerHTML.replace('class="logo"', 'class="logo-r"')}</div><div><h2>Relatório de Avaliação Técnica</h2><div style="font-size:9pt;color:#4a5875">${esc(c.titulo)}</div></div><div class="d">JR Telecom · Camaçari<br>Página ${pg} · emitido em ${new Date().toLocaleString("pt-BR")}</div></div>`;
   const R = document.createElement("div"); R.id = "rel";
   R.innerHTML = `<div class="barra-rel"><span style="color:#a9b8d3;margin-right:auto;align-self:center;font-size:14px">Para salvar em PDF: clique em <b>Gerar PDF</b> e escolha <b>“Salvar como PDF”</b>.</span><button class="bt pri peq" id="bPdf">⤓ Gerar PDF</button><button class="bt sec peq" id="bFecha">Fechar</button></div>
@@ -838,7 +899,10 @@ async function abrirRelatorio(id) {
     <div class="r-red">${esc(t.redacao || "(sem texto)")}</div>
     <h3>Correção da redação</h3>
     <table class="r-tab"><thead><tr><th>Critério</th><th style="width:60px">Nota</th></tr></thead><tbody>${CRIT.map((k, i) => `<tr><td>${k}</td><td><b>${crit[i] ?? "—"}</b> / 2</td></tr>`).join("")}<tr><td style="text-align:right"><b>Total da redação</b></td><td><b>${t.nota_redacao == null ? "—" : num(t.nota_redacao)}</b> / 10</td></tr></tbody></table>
-    <div class="corr nao-imprime"><b style="grid-column:1/-1">Lançar a correção (0 a 2 por critério) — não aparece no PDF</b>${CRIT.map((k, i) => `<span>${k}</span><input type="number" min="0" max="2" step="0.5" data-c="${i}" value="${crit[i] ?? ""}">`).join("")}<span></span><button class="bt pri peq" id="bCorr">Salvar nota da redação</button></div>
+    <div class="corr nao-imprime"><b style="grid-column:1/-1">Lançar a correção (0 a 2 por critério) — não aparece no PDF</b>
+    <p class="aviso">${crit.length ? "Nota já salva. A sugestão automática aparece embaixo de cada critério para comparar." : "Os campos em laranja já vêm com a <b>sugestão automática</b> (regras objetivas sobre o texto). Revise e ajuste antes de salvar."}</p>
+    ${CRIT.map((k, i) => `<span class="crit">${k}<small class="sug">Sugestão: <b>${num(sug[i].n)}</b> — ${esc(sug[i].m)}</small></span><input type="number" min="0" max="2" step="0.5" data-c="${i}" value="${crit[i] ?? sug[i].n}" class="${crit[i] == null ? "sugerida" : ""}">`).join("")}
+    <span class="sug">Total sugerido: <b>${num(sug.reduce((s, x) => s + x.n, 0))}</b> / 10</span><button class="bt pri peq" id="bCorr">Salvar nota da redação</button></div>
     <div class="r-ass"><div>${esc(al.nome)}<br>Técnico avaliado</div><div>Igor Vieira<br>Avaliador · JR Telecom Camaçari</div></div>
   </div>`;
   document.body.appendChild(R); R.scrollTop = 0;
