@@ -424,7 +424,7 @@ function telaInicio() {
       <p class="mut" style="margin:4px 0 0">${esc(e.titulo)}</p>
       <ul class="regras">
         <li><b class="ic">📋</b><span><b>${e.total} questões</b> objetivas (Suporte e Padrão de Instalações), uma por vez, + <b>redação técnica</b> no final.</span></li>
-        <li><b class="ic">⏱️</b><span>Cada questão tem o <b>seu próprio tempo</b> (de 45 s a 1 min 30 s). Tempo total das questões: <b>${Math.round(e.tempo_total_seg / 60)} min</b>. Redação: <b>${Math.round(e.tempo_redacao_seg / 60)} min</b>.</span></li>
+        <li><b class="ic">⏱️</b><span>Cada questão tem um <b>tempo limite</b>, mostrado no relógio do canto. Tempo total das questões: <b>${Math.round(e.tempo_total_seg / 60)} min</b>. Redação: <b>${Math.round(e.tempo_redacao_seg / 60)} min</b>.</span></li>
         <li><b class="ic">⛔</b><span>Se o tempo da questão acabar, ela é <b>ANULADA</b> e a prova passa para a próxima. <b>Não dá para voltar</b> em questões anteriores.</span></li>
         <li><b class="ic">➕</b><span>Acerto <b>+${num(e.pontos_acerto)}</b> · erro <b>${num(e.pontos_erro)}</b> · em branco <b>0</b>. Chutar pode custar pontos.</span></li>
         <li><b class="ic">👁️</b><span>Sair da tela durante a prova fica registrado para o avaliador.</span></li>
@@ -740,11 +740,22 @@ function abaConfig() {
     </div>
     <p class="mut" style="font-size:14px;margin:0">Hoje: ${num(c.media_pct)}% = <b>${num(Math.round(c.media_pct / 100 * qs.length * c.pontos_acerto * 10) / 10)} pontos</b> de ${qs.length * c.pontos_acerto} para passar. Nota máxima = acertar todas as ${qs.length}.</p></div>
     <div class="card"><h3>Tempo de cada questão (segundos)</h3>
+    <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin:12px 0;padding:12px 14px;background:var(--bg2);border:1px solid var(--or);border-radius:12px">
+      <div class="campo" style="margin:0;max-width:220px"><label for="tTodas">Mesmo tempo para todas (segundos)</label><input id="tTodas" type="number" min="15" step="5" placeholder="Ex.: 60"></div>
+      <button type="button" class="bt pri" id="bTodas">Aplicar a todas as questões</button>
+      <span class="mut" style="font-size:13px">Preenche as 30 caixas de uma vez. Depois clique em <b>Salvar configurações</b>.</span>
+    </div>
     <p class="mut" style="font-size:14px">Calculado pelo tamanho do texto: tempo de leitura atenta + 30 s para decidir. Total atual: <b id="tot"></b>.</p>
     <div class="grade-t">${qs.map(q => `<label>Q${q.numero} · ${q.tipo === "CE" ? "C/E" : "ME"}<input type="number" min="15" step="5" data-q="${q.numero}" value="${q.tempo_seg}"></label>`).join("")}</div>
     <div class="acoes"><span></span><button class="bt pri" id="bCfg">Salvar configurações</button></div><p class="erro" id="eC"></p></div>`;
   const tot = () => $("#tot").textContent = mmss([...app.querySelectorAll("[data-q]")].reduce((s, i) => s + Number(i.value || 0), 0)) + " min";
   tot(); app.querySelectorAll("[data-q]").forEach(i => i.oninput = tot);
+  $("#bTodas").onclick = () => {
+    const v = Math.round(Number($("#tTodas").value));
+    if (!v || v < 15) { $("#eC").className = "erro"; $("#eC").textContent = "Digite um tempo de pelo menos 15 segundos."; $("#tTodas").focus(); return; }
+    app.querySelectorAll("[data-q]").forEach(i => i.value = v); tot();
+    $("#eC").className = "erro ok"; $("#eC").textContent = `Todas as questões ficaram com ${v} s. Clique em Salvar configurações para confirmar.`;
+  };
   $("#bCfg").onclick = async () => {
     const tempos = {}; app.querySelectorAll("[data-q]").forEach(i => tempos[i.dataset.q] = Number(i.value));
     try { await rpc("admin_config", { p_token: tkA(), p_cfg: { media_pct: Number($("#cMed").value), tempo_redacao_seg: Number($("#cRed").value) * 60, prova_aberta: $("#cAb").value === "true", tempos } }); $("#eC").className = "erro ok"; $("#eC").textContent = "Salvo!"; setTimeout(admCarregar, 700); }
