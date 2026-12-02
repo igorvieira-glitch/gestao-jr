@@ -209,6 +209,35 @@ textarea.red{min-height:46vh;resize:vertical;line-height:1.6}
 .corr .sug b{color:#b45309}
 .corr input.sugerida{background:#fff3df;border-color:#f28c1e}
 .corr .aviso{grid-column:1/-1;font-size:8.5pt;color:#5d6b86;margin:0}
+/* ===== certificado ===== */
+.cert-cfg{max-width:297mm;margin:14px auto 0;background:#fff;border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px;font-size:13px;color:#14213d}
+.cert-cfg b{grid-column:1/-1}
+.cert-cfg label{display:grid;gap:3px}
+.cert-cfg input{color:#14213d;background:#f7f9fc;border:1px solid #c9d2e0;padding:6px 8px;border-radius:6px}
+.cert{page:paisagem;width:297mm;height:210mm;margin:14px auto;background:#fff;position:relative;overflow:hidden;box-shadow:0 4px 20px #0003;color:#0b1a33;font-family:var(--body)}
+.cert .faixa{position:absolute;left:0;top:0;bottom:0;width:62mm;background:linear-gradient(170deg,#0b1a33 0%,#12264a 70%,#173a7a 100%)}
+.cert .faixa::after{content:"";position:absolute;right:0;top:0;bottom:0;width:3mm;background:linear-gradient(#f28c1e,#2f4fd0,#1a93a6)}
+.cert .faixa svg{position:absolute;left:9mm;top:14mm;width:44mm;height:44mm}
+.cert .faixa .nome-emp{position:absolute;left:0;right:3mm;top:62mm;text-align:center;color:#fff;font:800 20pt/1 var(--disp);letter-spacing:.06em}
+.cert .faixa .sub-emp{position:absolute;left:0;right:3mm;top:72mm;text-align:center;color:#a9b8d3;font-size:8pt;letter-spacing:.2em;text-transform:uppercase}
+.cert .marca-dagua{position:absolute;left:-40mm;bottom:-50mm;width:150mm;height:150mm;opacity:.08}
+.cert .selo-cert{position:absolute;left:13mm;bottom:16mm;width:36mm;height:36mm;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffb25b,#f28c1e 55%,#c86b0c);display:grid;place-items:center;text-align:center;color:#0b1a33;font:800 8.5pt/1.1 var(--disp);letter-spacing:.04em;box-shadow:0 0 0 2mm #f28c1e55,0 0 0 3.2mm #ffffff22}
+.cert .moldura{position:absolute;left:68mm;top:8mm;right:8mm;bottom:8mm;border:.6mm solid #0b1a33;outline:.3mm solid #f28c1e;outline-offset:-2.2mm}
+.cert .conteudo{position:absolute;left:78mm;right:18mm;top:17mm;bottom:16mm;display:flex;flex-direction:column}
+.cert h1{font:800 40pt/1 var(--disp);letter-spacing:.14em;color:#0b1a33;margin:0}
+.cert .tipo{font:700 12pt var(--disp);letter-spacing:.28em;color:#f28c1e;margin-top:2mm}
+.cert .texto{font-size:12.5pt;line-height:1.6;margin-top:9mm;text-align:justify}
+.cert .aluno{display:block;font:800 25pt/1.15 var(--disp);color:#173a7a;margin:3mm 0 2mm;letter-spacing:.01em}
+.cert .chips{display:flex;gap:4mm;margin-top:6mm;flex-wrap:wrap}
+.cert .chips div{border:.4mm solid #d7deea;border-left:1.6mm solid #f28c1e;border-radius:2mm;padding:2mm 4mm;font-size:9pt;color:#4a5875}
+.cert .chips b{display:block;font:800 13pt var(--disp);color:#0b1a33}
+.cert .local{margin-top:auto;font-size:10.5pt;color:#4a5875}
+.cert .assin{display:grid;grid-template-columns:repeat(3,1fr);gap:9mm;margin-top:13mm;text-align:center;font-size:9.5pt}
+.cert .assin div{border-top:.35mm solid #0b1a33;padding-top:1.6mm}
+.cert .assin b{display:block;font-size:10.5pt;color:#0b1a33}
+.cert .assin span{color:#4a5875;font-size:8.5pt}
+.cert .codigo{position:absolute;right:12mm;bottom:3mm;font-size:7pt;color:#8a97ad}
+@page paisagem{size:A4 landscape;margin:0}
 @media print{
   @page{size:A4;margin:0}
   body *{visibility:hidden}
@@ -217,6 +246,9 @@ textarea.red{min-height:46vh;resize:vertical;line-height:1.6}
   #rel .barra-rel,.nao-imprime{display:none!important}
   .folha{margin:0;box-shadow:none;page-break-after:always;min-height:0;height:auto;overflow:visible}
   .folha:last-child{page-break-after:auto}
+  .cert{margin:0;box-shadow:none;break-after:avoid}
+  #app,#fundo,#confete{display:none!important}
+  html,body{background:#fff!important}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
@@ -699,12 +731,14 @@ function abaTecnicos() {
       <td title="Último: ${fmtData(a.ultimo_acesso)}">${a.qtd_logins || 0}</td>
       <td style="white-space:nowrap">
         ${a.tentativa_id ? `<button class="bt pri peq" data-rel="${a.tentativa_id}">📄 Relatório</button>` : ""}
+        ${a.status === "finalizada" && a.resultado !== "reprovado" ? `<button class="bt sec peq" data-cert="${a.tentativa_id}" title="Gerar certificado">🎓 Certificado</button>` : ""}
         <button class="bt sec peq" data-ed="${a.id}" title="Editar">✎</button>
         ${a.tentativa_id ? `<button class="bt sec peq" data-lib="${a.id}" title="Liberar nova tentativa">↺</button>` : ""}
         <button class="bt perigo peq" data-ex="${a.id}" title="Excluir">🗑</button></td></tr>`).join("") || `<tr><td colspan="10" class="mut">Nenhum técnico cadastrado ainda.</td></tr>`;
   const pinta = () => {
     $("#tb").innerHTML = linhas($("#busca").value.trim());
     $("#tb").querySelectorAll("[data-rel]").forEach(b => b.onclick = () => abrirRelatorio(b.dataset.rel));
+    $("#tb").querySelectorAll("[data-cert]").forEach(b => b.onclick = () => abrirCertificado(b.dataset.cert));
     $("#tb").querySelectorAll("[data-ed]").forEach(b => b.onclick = () => { const a = al.find(x => x.id === b.dataset.ed); $("#alId").value = a.id; $("#alNome").value = a.nome; $("#alCpf").value = fmtCPF(a.cpf); $("#alEq").value = a.equipe || ""; $("#bLimpar").hidden = false; $("#alNome").focus(); });
     $("#tb").querySelectorAll("[data-lib]").forEach(b => b.onclick = async () => { const a = al.find(x => x.id === b.dataset.lib); if (!confirm(`Liberar nova tentativa para ${a.nome}?\nA prova atual será ANULADA (fica guardada no banco, mas sai do painel).`)) return; try { await rpc("admin_liberar_nova", { p_token: tkA(), p_aluno: a.id }); admCarregar(); } catch (err) { alert(err.message); } });
     $("#tb").querySelectorAll("[data-ex]").forEach(b => b.onclick = async () => { const a = al.find(x => x.id === b.dataset.ex); if (!confirm(`Excluir ${a.nome} e TODAS as provas e acessos dele? Isso não pode ser desfeito.`)) return; try { await rpc("admin_excluir_aluno", { p_token: tkA(), p_id: a.id }); admCarregar(); } catch (err) { alert(err.message); } });
@@ -895,9 +929,9 @@ async function abrirRelatorio(id) {
   const meio = Math.ceil(qs.length / 2);
   const crit = t.criterios_redacao || [];
   const sug = sugerirRedacao(t.redacao);
-  const cab = (pg) => `<div class="r-cab"><div style="width:52px">${$("#tpl-logo").innerHTML.replace('class="logo"', 'class="logo-r"')}</div><div><h2>Relatório de Avaliação Técnica</h2><div style="font-size:9pt;color:#4a5875">${esc(c.titulo)}</div></div><div class="d">JR Telecom · Camaçari<br>Página ${pg} · emitido em ${new Date().toLocaleString("pt-BR")}</div></div>`;
+  const cab = (pg) => `<div class="r-cab"><div style="width:52px">${$("#tpl-logo").innerHTML.replace('class="logo"', 'class="logo-r"').replace(/url\(#gn\)/g, "#e8eef8").replace(/url\(#gb\)/g, "#ffffff")}</div><div><h2>Relatório de Avaliação Técnica</h2><div style="font-size:9pt;color:#4a5875">${esc(c.titulo)}</div></div><div class="d">JR Telecom · Camaçari<br>Página ${pg} · emitido em ${new Date().toLocaleString("pt-BR")}</div></div>`;
   const R = document.createElement("div"); R.id = "rel";
-  R.innerHTML = `<div class="barra-rel"><span style="color:#a9b8d3;margin-right:auto;align-self:center;font-size:14px">Para salvar em PDF: clique em <b>Gerar PDF</b> e escolha <b>“Salvar como PDF”</b>.</span><button class="bt pri peq" id="bPdf">⤓ Gerar PDF</button><button class="bt sec peq" id="bFecha">Fechar</button></div>
+  R.innerHTML = `<div class="barra-rel"><span style="color:#a9b8d3;margin-right:auto;align-self:center;font-size:14px">Para salvar em PDF: clique em <b>Gerar PDF</b> e escolha <b>“Salvar como PDF”</b>.</span><button class="bt pri peq" id="bPdf">⤓ Gerar PDF</button>${fin && t.resultado !== "reprovado" ? `<button class="bt sec peq" id="bCertR">🎓 Certificado</button>` : ""}<button class="bt sec peq" id="bFecha">Fechar</button></div>
   <div class="folha">${cab(1)}
     <div class="r-id"><div><small>Técnico</small><b>${esc(al.nome)}</b></div><div><small>CPF</small>${fmtCPF(al.cpf)}</div><div><small>Equipe</small>${esc(al.equipe || "—")}</div><div><small>Resultado</small><b style="color:${resCor}">${resTxt}</b></div>
     <div><small>Presença (1º acesso)</small>${fmtData(logins[0]?.momento)}</div><div><small>Início da prova</small>${fmtData(t.iniciada_em)}</div><div><small>Término</small>${fmtData(t.finalizada_em)}</div><div><small>Duração total</small>${dur != null ? mmss(dur) + " min" : "—"}</div></div>
@@ -931,10 +965,83 @@ async function abrirRelatorio(id) {
   R.querySelectorAll(".logo-r").forEach(s => { s.setAttribute("width", "52"); s.setAttribute("height", "52"); s.querySelectorAll(".anel,.brilho,.nucleo").forEach(x => x.style.animation = "none"); });
   $("#bFecha").onclick = () => { R.remove(); document.title = "Portal de Avaliação Técnica · JR Telecom"; admCarregar(); };
   $("#bPdf").onclick = () => { document.title = `Prova JR - ${al.nome}`; window.print(); };
+  if ($("#bCertR")) $("#bCertR").onclick = () => { R.remove(); abrirCertificado(id); };
   $("#bCorr").onclick = async () => {
     const v = [...R.querySelectorAll("[data-c]")].map(i => i.value === "" ? null : Math.min(2, Math.max(0, Number(i.value))));
     if (v.some(x => x == null || isNaN(x))) return alert("Preencha os 5 critérios (0 a 2).");
     try { await rpc("admin_corrigir_redacao", { p_token: tkA(), p_tentativa: id, p_criterios: v }); R.remove(); abrirRelatorio(id); } catch (err) { alert(err.message); }
+  };
+}
+
+/* ================= certificado ================= */
+const CERT_PADRAO = {
+  treinamento: "Treinamento Técnico em Suporte, Padrão de Instalações, Atendimento e Diagnóstico",
+  funcao: "Técnico Instalador e Reparador de Dados",
+  carga: "08 horas",
+  local: "Camaçari – BA",
+  a1: "Igor Vieira", c1: "Técnico de Monitoramento",
+  a2: "Felipe Nunes", c2: "Supervisor",
+  a3: "Francisca Silva", c3: "Responsável",
+};
+function certCfg() { let c = {}; try { c = JSON.parse(localStorage.getItem("cert_cfg") || "{}"); } catch (_) {} return Object.assign({}, CERT_PADRAO, c); }
+function duracaoExtenso(seg) {
+  if (seg == null) return "—"; seg = Math.max(0, Math.round(seg));
+  const h = Math.floor(seg / 3600), m = Math.floor((seg % 3600) / 60), s = seg % 60;
+  return (h ? h + " h " : "") + (h || m ? String(m).padStart(h ? 2 : 1, "0") + " min " : "") + String(s).padStart(2, "0") + " s";
+}
+function dataExtenso(d) { return new Date(d).toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" }); }
+async function abrirCertificado(id) {
+  let d; try { d = await rpc("admin_detalhe", { p_token: tkA(), p_tentativa: id }); } catch (err) { return alert(err.message); }
+  const t = d.tentativa, al = d.aluno;
+  if (t.status !== "finalizada") return alert("O técnico ainda não terminou a prova.");
+  const dur = (new Date(t.finalizada_em) - new Date(t.iniciada_em)) / 1000;
+  const codigo = "JR-" + String(t.id).replace(/-/g, "").slice(0, 10).toUpperCase();
+  const logoSvg = $("#tpl-logo").innerHTML.replace('class="logo"', 'class="logo-r"').replace(/url\(#gn\)/g, "#e8eef8").replace(/url\(#gb\)/g, "#ffffff");
+  const R = document.createElement("div"); R.id = "rel";
+  const desenhar = () => {
+    const c = certCfg();
+    R.querySelector(".cert").innerHTML = `
+      <div class="faixa">${logoSvg}<div class="nome-emp">JR TELECOM</div><div class="sub-emp">Unidade Camaçari</div>
+        <div class="selo-cert"><div>${t.resultado === "maxima" ? "NOTA<br>MÁXIMA" : "APROVADO"}<small style="display:block;font-weight:600;font-size:6.5pt;margin-top:1mm">AVALIAÇÃO TÉCNICA</small></div></div></div>
+      <div class="moldura"></div>
+      <div class="conteudo">
+        <h1>CERTIFICADO</h1>
+        <div class="tipo">DE CONCLUSÃO DE TREINAMENTO</div>
+        <div class="texto">Certificamos que
+          <span class="aluno">${esc(al.nome)}</span>
+          inscrito(a) no CPF <b>${fmtCPF(al.cpf)}</b>, na função de <b>${esc(c.funcao)}</b>, concluiu o <b>${esc(c.treinamento)}</b>, promovido pela JR Telecom, com carga horária de <b>${esc(c.carga)}</b>, e foi aprovado(a) na avaliação técnica final${t.resultado === "maxima" ? ", com nota máxima" : ""}.</div>
+        <div class="chips">
+          <div>Carga horária<b>${esc(c.carga)}</b></div>
+          <div>Tempo de prova<b>${duracaoExtenso(dur)}</b></div>
+          <div>Data da avaliação<b>${new Date(t.finalizada_em).toLocaleDateString("pt-BR")}</b></div>
+        </div>
+        <div class="local">${esc(c.local)}, ${dataExtenso(t.finalizada_em)}.</div>
+        <div class="assin">
+          <div><b>${esc(c.a1)}</b><span>${esc(c.c1)}</span></div>
+          <div><b>${esc(c.a2)}</b><span>${esc(c.c2)}</span></div>
+          <div><b>${esc(c.a3)}</b><span>${esc(c.c3)}</span></div>
+        </div>
+      </div>
+      <div class="codigo">Código de verificação: ${codigo}</div>`;
+    R.querySelectorAll(".cert .logo-r").forEach(s => s.querySelectorAll(".anel,.brilho,.nucleo").forEach(x => x.style.animation = "none"));
+  };
+  const c0 = certCfg();
+  const campo = (k, rot) => `<label>${rot}<input data-k="${k}" value="${esc(c0[k])}"></label>`;
+  R.innerHTML = `<div class="barra-rel"><span style="color:#a9b8d3;margin-right:auto;align-self:center;font-size:14px">Certificado de <b>${esc(al.nome)}</b> · clique em <b>Gerar PDF</b> e escolha <b>“Salvar como PDF”</b> (folha deitada).</span><button class="bt pri peq" id="bPdfC">⤓ Gerar PDF</button><button class="bt sec peq" id="bFechaC">Fechar</button></div>
+    <div class="cert-cfg nao-imprime"><b>Textos do certificado (ficam salvos neste computador para os próximos)</b>
+      ${campo("a1", "Assinatura 1 — nome")}${campo("a2", "Assinatura 2 — nome")}${campo("a3", "Assinatura 3 — nome")}
+      ${campo("c1", "Assinatura 1 — cargo")}${campo("c2", "Assinatura 2 — cargo")}${campo("c3", "Assinatura 3 — cargo")}
+      ${campo("funcao", "Função")}${campo("carga", "Carga horária")}${campo("local", "Local")}
+      <label style="grid-column:1/-1">Nome do treinamento<input data-k="treinamento" value="${esc(c0.treinamento)}"></label></div>
+    <div class="cert"></div>`;
+  document.body.appendChild(R); desenhar();
+  R.querySelectorAll(".cert-cfg input").forEach(i => i.oninput = () => { const c = certCfg(); c[i.dataset.k] = i.value; try { localStorage.setItem("cert_cfg", JSON.stringify(c)); } catch (_) {} desenhar(); });
+  $("#bFechaC").onclick = () => { R.remove(); document.title = "Portal de Avaliação Técnica · JR Telecom"; };
+  $("#bPdfC").onclick = () => {
+    document.title = `Certificado JR - ${al.nome}`;
+    const st = document.createElement("style"); st.id = "pg-paisagem"; st.textContent = "@page{size:A4 landscape;margin:0}"; document.head.appendChild(st);
+    const tira = () => { st.remove(); removeEventListener("afterprint", tira); }; addEventListener("afterprint", tira);
+    window.print(); setTimeout(tira, 60000);
   };
 }
 
