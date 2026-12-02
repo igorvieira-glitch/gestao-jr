@@ -891,7 +891,7 @@ async function abrirRelatorio(id) {
   if (saidas.length) aten.push(`<b>Saiu da tela ${saidas.length} vez(es)</b> durante a prova: ${saidas.map(s => esc(s.evento.slice(13).replace(/[()]/g, ""))).join("; ")}.`);
   if (t.status === "finalizada" && !(t.redacao || "").trim()) aten.push("Redação entregue em branco.");
   if (!aten.length) aten.push("Nenhum ponto crítico identificado. Manter o acompanhamento de rotina.");
-  const linhasResp = (lista) => lista.map(q => { const s = st(q), r = resp[q.numero]; const rt = { ok: "✔ Acerto", er: "✘ Erro", br: "○ Branco", an: "⏱ Anulada", pend: "—" }[s]; return `<tr><td>${q.numero}</td><td>${q.bloco === "Suporte" ? "Sup." : "Inst."}</td><td>${q.tipo === "CE" ? "C/E" : "ME"}</td><td><b>${r && r.length === 1 ? r : "—"}</b></td><td>${q.gabarito}</td><td class="c-${s === "ok" ? "ok" : s === "er" ? "er" : s === "an" ? "an" : "br"}">${rt}</td><td>${tempos[q.numero] ?? "—"}s/${q.tempo_seg}s</td></tr>`; }).join("");
+  const linhasResp = (lista) => lista.map(q => { const s = st(q), r = resp[q.numero]; const rt = { ok: "✔ Acerto", er: "✘ Erro", br: "○ Branco", an: "⏱ Anulada", pend: "—" }[s]; return `<tr><td>${q.numero}<small style="color:#5d6b86"> v${q.versao || 1}</small></td><td>${q.posicao || q.numero}º</td><td>${q.bloco === "Suporte" ? "Sup." : "Inst."}</td><td>${q.tipo === "CE" ? "C/E" : "ME"}</td><td><b>${r && r.length === 1 ? r : "—"}</b></td><td>${q.gabarito}</td><td class="c-${s === "ok" ? "ok" : s === "er" ? "er" : s === "an" ? "an" : "br"}">${rt}</td><td>${tempos[q.numero] ?? "—"}s/${q.tempo_seg}s</td></tr>`; }).join("");
   const meio = Math.ceil(qs.length / 2);
   const crit = t.criterios_redacao || [];
   const sug = sugerirRedacao(t.redacao);
@@ -913,10 +913,10 @@ async function abrirRelatorio(id) {
   <div class="folha">${cab(2)}
     <h3>Folha de respostas (anexo da prova respondida)</h3>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-      <table class="r-tab"><thead><tr><th>Q</th><th>Bloco</th><th>Tipo</th><th>Marcou</th><th>Gab.</th><th>Situação</th><th>Tempo</th></tr></thead><tbody>${linhasResp(qs.slice(0, meio))}</tbody></table>
-      <table class="r-tab"><thead><tr><th>Q</th><th>Bloco</th><th>Tipo</th><th>Marcou</th><th>Gab.</th><th>Situação</th><th>Tempo</th></tr></thead><tbody>${linhasResp(qs.slice(meio))}</tbody></table>
+      <table class="r-tab"><thead><tr><th>Q</th><th>Pos.</th><th>Bloco</th><th>Tipo</th><th>Marcou</th><th>Gab.</th><th>Situação</th><th>Tempo</th></tr></thead><tbody>${linhasResp(qs.slice(0, meio))}</tbody></table>
+      <table class="r-tab"><thead><tr><th>Q</th><th>Pos.</th><th>Bloco</th><th>Tipo</th><th>Marcou</th><th>Gab.</th><th>Situação</th><th>Tempo</th></tr></thead><tbody>${linhasResp(qs.slice(meio))}</tbody></table>
     </div>
-    <p style="font-size:8.5pt;color:#5d6b86;margin:4px 0 0">Pontuação: acerto ${num(c.pontos_acerto)} · erro ${num(c.pontos_erro)} · branco/anulada 0. A letra marcada já está convertida para a ordem original do caderno (as alternativas foram embaralhadas na tela do técnico).</p>
+    <p style="font-size:8.5pt;color:#5d6b86;margin:4px 0 0">Pontuação: acerto ${num(c.pontos_acerto)} · erro ${num(c.pontos_erro)} · branco/anulada 0. Q = questão do banco e versão sorteada (v1 original, v2 e v3 reformuladas); Pos. = ordem em que apareceu para o técnico. A letra marcada já está convertida para a ordem original da versão (as alternativas foram embaralhadas na tela).</p>
     <h3>Redação técnica entregue</h3>
     <div class="r-red">${esc(t.redacao || "(sem texto)")}</div>
     <h3>Correção da redação</h3>
