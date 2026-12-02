@@ -124,7 +124,11 @@ textarea.red{min-height:46vh;resize:vertical;line-height:1.6}
 .res .icone{font-size:min(55vw,300px);line-height:1;display:block;margin:0 auto}
 .res.max .icone{animation:explode 1s cubic-bezier(.2,1.6,.4,1) both,flutua 2.4s 1s ease-in-out infinite;filter:drop-shadow(0 0 40px #ffd34d)}
 .res.med .icone{animation:explode .9s cubic-bezier(.2,1.5,.4,1) both,balanca 1.8s .9s ease-in-out infinite;filter:drop-shadow(0 0 30px #3ccf8e88)}
-.res.rep .icone{animation:cai .8s cubic-bezier(.3,1.4,.5,1) both,nega 1.2s .8s ease-in-out infinite;filter:drop-shadow(0 0 40px #ff3b2f)}
+.neg-flut{position:fixed;left:50%;top:42%;z-index:40;font-size:min(36vw,160px);line-height:1;pointer-events:none;transform:translate(-50%,-50%);filter:drop-shadow(0 0 30px #ff3b2f);animation:neg-entra .7s cubic-bezier(.3,1.4,.5,1) both,neg-flutua 1.4s .7s ease-in-out infinite}
+.neg-flut.sai,.vinheta.sai{animation:neg-sai .6s ease-in forwards}
+@keyframes neg-entra{from{transform:translate(-50%,-180%) scale(.3) rotate(30deg);opacity:0}}
+@keyframes neg-flutua{0%,100%{transform:translate(-50%,-50%) rotate(0)}25%{transform:translate(-56%,-58%) rotate(-8deg)}75%{transform:translate(-44%,-58%) rotate(8deg)}}
+@keyframes neg-sai{to{opacity:0;transform:translate(-50%,-30%) scale(.4)}}
 @keyframes explode{0%{transform:scale(0) rotate(-30deg);opacity:0}60%{transform:scale(1.25) rotate(8deg);opacity:1}100%{transform:scale(1) rotate(0)}}
 @keyframes flutua{50%{transform:translateY(-14px) scale(1.04)}}
 @keyframes balanca{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
@@ -552,14 +556,21 @@ function telaRedacao() {
   tique(); timer = setInterval(tique, 250);
 }
 
+function negativo() {
+  document.querySelectorAll(".neg-flut,.vinheta").forEach(x => x.remove());
+  const v = document.createElement("div"); v.className = "vinheta";
+  const d = document.createElement("div"); d.className = "neg-flut"; d.setAttribute("aria-hidden", "true"); d.textContent = "👎";
+  document.body.append(v, d);
+  setTimeout(() => { d.classList.add("sai"); v.classList.add("sai"); setTimeout(() => { d.remove(); v.remove(); }, 650); }, 3000);
+}
 function telaResultado(comSom) {
   const e = estado, tipo = e.resultado;
   const cls = tipo === "maxima" ? "max" : tipo === "media" ? "med" : "rep";
   const icone = tipo === "maxima" ? "🏆" : tipo === "media" ? "👍" : "👎";
   const titulo = tipo === "maxima" ? "PARABÉNS! NOTA MÁXIMA!" : tipo === "media" ? "PARABÉNS, PASSOU NA MÉDIA!" : "VOCÊ FOI REPROVADO";
   const frase = tipo === "maxima" ? "Você gabaritou a prova. Desempenho exemplar!" : tipo === "media" ? "Mas você melhora com o tempo. Continue estudando!" : "Revise o POP e os conteúdos com o seu líder.";
-  app.innerHTML = `${tipo === "reprovado" ? '<div class="vinheta"></div>' : ""}<section class="tela"><div class="caixa res ${cls}">
-    <span class="icone" aria-hidden="true">${icone}</span>
+  app.innerHTML = `<section class="tela"><div class="caixa res ${cls}">
+    ${tipo === "reprovado" ? "" : `<span class="icone" aria-hidden="true">${icone}</span>`}
     <h2>${titulo}</h2>
     <p class="frase">${frase}</p>
     <div class="card">
@@ -575,8 +586,8 @@ function telaResultado(comSom) {
       <div class="acoes" style="justify-content:center"><button class="bt sec" id="bOuvir">🔊 Ouvir de novo</button><button class="bt sec" id="bSair">Sair</button></div>
     </div></div></section>`;
   $("#bSair").onclick = sair;
-  $("#bOuvir").onclick = () => { audio(); somResultado(tipo); if (tipo !== "reprovado") confete(tipo); };
-  if (tipo !== "reprovado") confete(tipo);
+  $("#bOuvir").onclick = () => { audio(); somResultado(tipo); if (tipo !== "reprovado") confete(tipo); else negativo(); };
+  if (tipo !== "reprovado") confete(tipo); else negativo();
   if (comSom) somResultado(tipo);
 }
 
